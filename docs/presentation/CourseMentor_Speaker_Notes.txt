@@ -1,0 +1,8 @@
+CourseMentor AI — workflow presentation notes
+Prepared for project discussion; adapt the wording to your delivery.
+
+Slide 1 — opening. CourseMentor separates course administration from the student experience. The administrator chooses the model and prepares the material. Students simply ask questions. The same configured chat model supports two generation tasks, while a different local model handles semantic retrieval. This workflow builds a knowledge index; it does not train or fine-tune either model.
+
+Slide 2 — administrator. The admin first chooses an OpenRouter model and supplies a source link or actual teaching text. Importing creates a private preview. Generate knowledge makes a model call and returns passages with supporting quotes. The app checks that each quote occurs in its named source chunk, but a person still needs to review the meaning. JSON export is optional. Only an explicit publication action makes the passages available for retrieval. Publication computes 384-dimensional MiniLM embeddings locally and stores them in Vectra.
+
+Slide 3 — student. Students only need a question. For an eligible request, the server retrieves up to three relevant published passages and combines them with the question, recent conversation, and admin guidance. The configured chat model then writes the explanation. Basic checks validate citation references before displaying it. Rules can handle restricted or official-policy requests before generation, while missing evidence leads to clarification. A failed model request returns an error rather than an excerpt disguised as a fresh answer. These safeguards are rules, prompts, and validation, not a separate AI compliance judge.

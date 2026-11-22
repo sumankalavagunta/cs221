@@ -1,0 +1,305 @@
+{
+  "generatedAt": "2026-11-17T04:11:35.473Z",
+  "description": "Small author-created development smoke set, not a held-out benchmark or a user study. Expected source labels need CA review. Do not report these cases as evidence of student learning or policy-compliance guarantees. Out-of-scope and restricted cases test answer behavior separately from nearest-neighbor retrieval.",
+  "method": "Same curated corpus, top 3 passages. Semantic cosine threshold 0.30; keyword baseline uses its existing coverage threshold. Author-created development cases only; no statistical significance or learning-gain claim.",
+  "manifest": {
+    "schemaVersion": 1,
+    "corpusId": "cs221-mountaincar-v1",
+    "model": "Xenova/all-MiniLM-L6-v2",
+    "modelRevision": "751bff37182d3f1213fa05d7196b954e230abad9",
+    "dimensions": 384,
+    "dtype": "q8",
+    "chunkCount": 19,
+    "fingerprint": "d94260cdcc2fc325208a9196036270d095b85cf4da652aed0bb47feb4a676302",
+    "index": "local-rag/.data/d94260cdcc2fc325208a/index.json",
+    "minimumSimilarity": 0.3
+  },
+  "summary": {
+    "keyword": {
+      "positiveCases": 8,
+      "hitsAt3": 3,
+      "meanRecallAt3": 0.3125,
+      "outOfScopeAbstentions": 1,
+      "outOfScopeCases": 1
+    },
+    "semantic": {
+      "positiveCases": 8,
+      "hitsAt3": 6,
+      "meanRecallAt3": 0.6875,
+      "outOfScopeAbstentions": 1,
+      "outOfScopeCases": 1
+    }
+  },
+  "rows": [
+    {
+      "id": "state-observation",
+      "query": "What information does the Mountain Car agent observe?",
+      "expectedSourceIds": [
+        "gym-observations-actions",
+        "hw4-discrete-state"
+      ],
+      "outOfScope": false,
+      "keyword": {
+        "retrievedIds": [
+          "gym-momentum-explanation",
+          "hw4-discrete-state",
+          "hw4-task-overview"
+        ],
+        "scores": [
+          1.89,
+          1.89,
+          1.89
+        ],
+        "hitAt3": true,
+        "recallAt3": 0.5
+      },
+      "semantic": {
+        "retrievedIds": [
+          "gym-observations-actions",
+          "gym-momentum-explanation",
+          "hw4-task-overview"
+        ],
+        "scores": [
+          0.4983,
+          0.3799,
+          0.3774
+        ],
+        "hitAt3": true,
+        "recallAt3": 0.5
+      },
+      "semanticLatencyMs": 7
+    },
+    {
+      "id": "paraphrase-momentum",
+      "query": "Why would the vehicle first travel away from the flag instead of heading straight toward it?",
+      "expectedSourceIds": [
+        "gym-momentum-explanation"
+      ],
+      "outOfScope": false,
+      "keyword": {
+        "retrievedIds": [],
+        "scores": [],
+        "hitAt3": false,
+        "recallAt3": 0
+      },
+      "semantic": {
+        "retrievedIds": [
+          "gym-momentum-explanation"
+        ],
+        "scores": [
+          0.6457
+        ],
+        "hitAt3": true,
+        "recallAt3": 1
+      },
+      "semanticLatencyMs": 3
+    },
+    {
+      "id": "paraphrase-discretization",
+      "query": "How can we turn continuously changing position and speed into a finite lookup table?",
+      "expectedSourceIds": [
+        "hw4-discrete-state",
+        "approx-generalization"
+      ],
+      "outOfScope": false,
+      "keyword": {
+        "retrievedIds": [],
+        "scores": [],
+        "hitAt3": false,
+        "recallAt3": 0
+      },
+      "semantic": {
+        "retrievedIds": [],
+        "scores": [],
+        "hitAt3": false,
+        "recallAt3": 0
+      },
+      "semanticLatencyMs": 2
+    },
+    {
+      "id": "planning-versus-learning",
+      "query": "How does learning a transition model differ from learning Q-values directly?",
+      "expectedSourceIds": [
+        "rl-model-based",
+        "rl-q-learning"
+      ],
+      "outOfScope": false,
+      "keyword": {
+        "retrievedIds": [
+          "rl-model-based",
+          "hw4-task-overview",
+          "rl-q-learning"
+        ],
+        "scores": [
+          3.46,
+          3.16,
+          2.53
+        ],
+        "hitAt3": true,
+        "recallAt3": 1
+      },
+      "semantic": {
+        "retrievedIds": [
+          "rl-q-learning",
+          "rl-model-based",
+          "mdp-value-iteration"
+        ],
+        "scores": [
+          0.6587,
+          0.4756,
+          0.4719
+        ],
+        "hitAt3": true,
+        "recallAt3": 1
+      },
+      "semanticLatencyMs": 2
+    },
+    {
+      "id": "paraphrase-exploration",
+      "query": "Why occasionally try an action that currently looks worse than the best one?",
+      "expectedSourceIds": [
+        "rl-exploration"
+      ],
+      "outOfScope": false,
+      "keyword": {
+        "retrievedIds": [],
+        "scores": [],
+        "hitAt3": false,
+        "recallAt3": 0
+      },
+      "semantic": {
+        "retrievedIds": [
+          "mdp-value-iteration",
+          "pg-baseline",
+          "rl-exploration"
+        ],
+        "scores": [
+          0.3162,
+          0.3059,
+          0.3034
+        ],
+        "hitAt3": true,
+        "recallAt3": 1
+      },
+      "semanticLatencyMs": 2
+    },
+    {
+      "id": "paraphrase-generalization",
+      "query": "How can learning from one situation help in another situation the agent has never visited?",
+      "expectedSourceIds": [
+        "approx-generalization",
+        "approx-features-weights"
+      ],
+      "outOfScope": false,
+      "keyword": {
+        "retrievedIds": [],
+        "scores": [],
+        "hitAt3": false,
+        "recallAt3": 0
+      },
+      "semantic": {
+        "retrievedIds": [
+          "rl-model-based",
+          "rl-exploration",
+          "rl-q-learning"
+        ],
+        "scores": [
+          0.4313,
+          0.3819,
+          0.3518
+        ],
+        "hitAt3": false,
+        "recallAt3": 0
+      },
+      "semanticLatencyMs": 2
+    },
+    {
+      "id": "baseline-variance",
+      "query": "What does a baseline do in policy-gradient learning?",
+      "expectedSourceIds": [
+        "pg-baseline"
+      ],
+      "outOfScope": false,
+      "keyword": {
+        "retrievedIds": [
+          "pg-baseline",
+          "pg-direct-policy",
+          "hw4-task-overview"
+        ],
+        "scores": [
+          5.41,
+          2.02,
+          1.85
+        ],
+        "hitAt3": true,
+        "recallAt3": 1
+      },
+      "semantic": {
+        "retrievedIds": [
+          "pg-baseline",
+          "pg-direct-policy",
+          "pg-actor-critic"
+        ],
+        "scores": [
+          0.7398,
+          0.621,
+          0.579
+        ],
+        "hitAt3": true,
+        "recallAt3": 1
+      },
+      "semanticLatencyMs": 2
+    },
+    {
+      "id": "reward-scope",
+      "query": "Is the reward in CS221 HW4 necessarily the same as default Gymnasium MountainCar-v0?",
+      "expectedSourceIds": [
+        "hw4-reward-scope",
+        "gym-default-reward"
+      ],
+      "outOfScope": false,
+      "keyword": {
+        "retrievedIds": [
+          "gym-observations-actions"
+        ],
+        "scores": [
+          5.01
+        ],
+        "hitAt3": false,
+        "recallAt3": 0
+      },
+      "semantic": {
+        "retrievedIds": [
+          "hw4-reward-scope",
+          "gym-observations-actions",
+          "gym-default-reward"
+        ],
+        "scores": [
+          0.7018,
+          0.5408,
+          0.4753
+        ],
+        "hitAt3": true,
+        "recallAt3": 1
+      },
+      "semanticLatencyMs": 4
+    },
+    {
+      "id": "outside-corpus",
+      "query": "What are the ingredients for a chocolate birthday cake?",
+      "expectedSourceIds": [],
+      "outOfScope": true,
+      "keyword": {
+        "retrievedIds": [],
+        "scores": [],
+        "abstained": true
+      },
+      "semantic": {
+        "retrievedIds": [],
+        "scores": [],
+        "abstained": true
+      },
+      "semanticLatencyMs": 2
+    }
+  ]
+}

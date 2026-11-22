@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CourseMentor AI — Admin & Student Workflows</title>
+<style>
+  :root { --ink:#172b46; --muted:#52647f; --blue:#3457d5; --blue-light:#edf2ff; --teal:#176b62; --teal-light:#eaf6f2; --line:#d8e2ef; --paper:#fbfcff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#e4eaf2; color:var(--ink); font-family:"Segoe UI",Arial,sans-serif; }
+  .deck { display:grid; gap:28px; padding:26px 0 90px; width:max-content; margin:auto; }
+  .slide { width:1600px; height:900px; padding:48px 64px 62px; background:var(--paper); position:relative; overflow:hidden; scroll-margin-top:15px; }
+  .masthead { display:flex; justify-content:space-between; align-items:center; font-size:18px; letter-spacing:.08em; color:var(--muted); }
+  .brand { display:flex; align-items:center; gap:12px; color:var(--ink); font-weight:700; letter-spacing:0; font-size:23px; }
+  .brand-mark { width:15px; height:15px; border:3px solid var(--blue); border-radius:4px; transform:rotate(45deg); }
+  .eyebrow { text-transform:uppercase; font-size:17px; letter-spacing:.13em; font-weight:650; }
+  h1 { font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:60px; letter-spacing:-1.7px; line-height:1.1; margin:26px 0 15px; }
+  h2,h3,p { margin:0; }
+  .subtitle { font-size:25px; color:var(--muted); line-height:1.45; }
+  .accent { color:var(--blue); }
+  .footer { position:absolute; bottom:24px; left:64px; right:64px; display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:16px; border-top:1px solid var(--line); padding-top:13px; }
+  .chip { display:inline-flex; align-items:center; gap:8px; font-size:16px; border-radius:20px; background:var(--blue-light); color:var(--blue); padding:7px 12px; font-weight:650; }
+  .chip.local { color:var(--teal); background:var(--teal-light); }
+  .chip.neutral { background:#eef1f5; color:var(--muted); }
+  .flow { display:flex; align-items:stretch; gap:0; }
+  .connector { flex:0 0 44px; display:flex; justify-content:center; align-items:center; color:#8093ae; font-size:35px; }
+  .card { border:1px solid var(--line); background:white; border-radius:20px; padding:28px; }
+  .card h2 { font-size:30px; line-height:1.18; margin:14px 0; letter-spacing:-.5px; }
+  .card h3 { font-size:25px; line-height:1.2; margin:17px 0 15px; }
+  .card p { font-size:22px; color:var(--muted); line-height:1.45; }
+  .card ul { padding-left:23px; margin:14px 0 0; font-size:23px; line-height:1.65; }
+  .step { display:flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:50%; color:var(--blue); background:var(--blue-light); font-weight:700; font-size:20px; }
+  .teal .step { color:var(--teal); background:var(--teal-light); }
+  .overview { margin-top:38px; height:300px; }
+  .overview .card { flex:1; }
+  .overview .shared { background:var(--teal-light); border-color:#c5dfd8; flex:.96; text-align:center; }
+  .database { display:block; margin:18px auto 10px; width:94px; height:76px; }
+  .shared h2 { margin:0 0 12px; }
+  .shared p { font-size:22px; }
+  .role-grid { display:grid; grid-template-columns:1.2fr 1fr; gap:24px; margin-top:26px; }
+  .role { padding:22px 26px; border-radius:15px; display:flex; gap:22px; align-items:flex-start; background:var(--blue-light); }
+  .role.local { background:var(--teal-light); }
+  .role strong { display:block; font-size:23px; margin-bottom:6px; }
+  .role p { font-size:21px; color:var(--muted); line-height:1.4; }
+  .role-label { flex-shrink:0; font-size:15px; letter-spacing:.06em; font-weight:700; color:var(--blue); padding-top:5px; }
+  .role.local .role-label { color:var(--teal); }
+  .team { display:flex; justify-content:space-between; margin-top:27px; font-size:19px; line-height:1.5; }
+  .team .names { text-align:right; color:var(--muted); }
+  .admin-flow { margin-top:38px; }
+  .admin-flow .card { flex:1; min-width:0; padding:20px 22px; height:302px; }
+  .admin-flow .connector { flex-basis:31px; font-size:29px; }
+  .admin-flow .card p { font-size:20px; line-height:1.4; }
+  .admin-flow .card h3 { font-size:25px; min-height:58px; margin:12px 0; }
+  .stage-tag { display:block; font-size:14px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; margin-top:12px; }
+  .review { background:#f5f7ff; border-color:#c9d4fb; }
+  .state-bar { display:grid; grid-template-columns:calc(20% - 24.8px) 1fr calc(20% - 24.8px); gap:31px; margin:15px 0 18px; font-size:17px; text-align:center; }
+  .state-bar span { padding:11px 12px; border-radius:10px; background:#eef1f6; color:var(--muted); }
+  .state-bar span:last-child { background:var(--teal-light); color:var(--teal); }
+  .two-notes { display:grid; grid-template-columns:1.06fr 1fr; gap:26px; }
+  .note-panel { padding:20px 24px; border-top:3px solid var(--blue); background:#f1f5fc; border-radius:0 0 14px 14px; }
+  .note-panel h3 { font-size:23px; margin-bottom:8px; }
+  .note-panel p { font-size:21px; line-height:1.45; color:var(--muted); }
+  .note-panel.teal { border-color:var(--teal); background:var(--teal-light); }
+  .small-note { color:var(--muted); font-size:18px; margin-top:14px; line-height:1.4; }
+  .student-layout { display:grid; grid-template-columns:260px 1fr 260px; gap:28px; margin-top:24px; align-items:stretch; }
+  .student-side { background:var(--blue-light); border:1px solid #d8e0f9; border-radius:20px; padding:22px 23px; }
+  .student-side .chip { font-size:14px; }
+  .student-side h2 { font-size:28px; line-height:1.15; margin:14px 0; }
+  .student-side p { font-size:20px; line-height:1.4; color:var(--muted); }
+  .student-side .bubble { margin-top:20px; padding:14px; background:white; border:1px solid #d8e0f9; border-radius:14px; font-size:20px; line-height:1.4; }
+  .backend { border:1px solid var(--line); border-radius:20px; padding:18px 24px; background:white; }
+  .backend-label { display:flex; justify-content:space-between; color:var(--muted); font-size:16px; margin-bottom:12px; }
+  .backend-row { display:flex; gap:16px; align-items:center; padding:11px 14px; background:#f4f7fc; border-radius:12px; }
+  .backend-row.local { background:var(--teal-light); }
+  .backend-row .step { flex:0 0 36px; }
+  .backend-row h3 { font-size:22px; margin:0 0 5px; }
+  .backend-row p { font-size:18px; color:var(--muted); line-height:1.4; }
+  .down { color:#8193ad; text-align:center; font-size:20px; line-height:18px; }
+  .exception-row { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:16px; }
+  .exception-row > div { padding:15px 19px; border:1px solid var(--line); border-radius:12px; background:white; }
+  .exception-row strong { font-size:19px; display:block; margin-bottom:5px; }
+  .exception-row p { font-size:18px; color:var(--muted); line-height:1.35; }
+  .student-side.end { background:var(--teal-light); border-color:#c5dfd8; }
+  .student-side.end .bubble { border-color:#c5dfd8; }
+  .inbound,.outbound { position:absolute; top:449px; font-size:27px; color:#8093ae; }
+  .inbound { left:327px; } .outbound { right:327px; }
+  .demo-grid { display:grid; grid-template-columns:1fr 1fr; gap:34px; margin-top:30px; }
+  .demo-block { border:1px solid var(--line); border-radius:20px; background:white; padding:24px 28px; }
+  .demo-block h2 { font-size:29px; margin-bottom:23px; }
+  .demo-step { display:flex; gap:19px; align-items:flex-start; margin-bottom:23px; }
+  .demo-step:last-child { margin-bottom:0; }
+  .demo-step .step { flex:0 0 38px; }
+  .demo-step h3 { font-size:24px; margin:2px 0 5px; }
+  .demo-step p { font-size:21px; color:var(--muted); line-height:1.4; }
+  .evidence { background:var(--teal-light); padding:20px 24px; border-radius:15px; }
+  .evidence h3 { font-size:24px; margin:0 0 13px; }
+  .metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:16px; }
+  .metric strong { display:block; font-size:36px; font-weight:600; color:var(--teal); line-height:1.15; }
+  .metric span { display:block; font-size:17px; color:var(--muted); line-height:1.35; margin-top:7px; }
+  .evidence p { font-size:21px; line-height:1.4; color:var(--muted); }
+  .next { margin-top:18px; }
+  .next h3 { font-size:24px; margin-bottom:12px; }
+  .next ul { font-size:21px; color:var(--muted); margin:0; padding-left:23px; line-height:1.5; }
+  .rehearsal { margin-top:18px; padding:16px 20px; background:var(--blue-light); border-radius:14px; font-size:20px; line-height:1.4; }
+  .notes { display:none; }
+  body.show-notes .notes { display:block; background:white; color:var(--ink); padding:32px 50px; width:1600px; font-size:24px; line-height:1.55; }
+  .toolbar { position:fixed; z-index:10; bottom:16px; left:50%; transform:translateX(-50%); background:var(--ink); color:white; padding:10px 13px; display:flex; gap:10px; align-items:center; border-radius:14px; box-shadow:0 4px 18px #172b4633; font-size:15px; }
+  .toolbar button { background:#ffffff18; border:1px solid #ffffff45; color:white; font:inherit; padding:8px 13px; border-radius:8px; cursor:pointer; }
+  .toolbar button:focus-visible { outline:3px solid #c8ddff; outline-offset:2px; }
+  .toolbar span { min-width:53px; text-align:center; }
+  @media screen { .deck { zoom:var(--deck-scale,1); } }
+  @page { size: 16.666667in 9.375in; margin:0; }
+  @media print { body { background:white; } .deck { display:block; padding:0; margin:0; } .slide { page-break-after:always; break-after:page; } .slide:last-of-type { page-break-after:auto; break-after:auto; } .toolbar,.notes,body.show-notes .notes { display:none!important; } * { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+</style>
+</head>
+<body>
+<main class="deck">
+  <section class="slide" id="slide-1" aria-labelledby="title-1">
+    <div class="masthead"><span class="brand"><i class="brand-mark" aria-hidden="true"></i>CourseMentor AI</span><span class="eyebrow">CS221 · Project workflow</span></div>
+    <h1 id="title-1">One course model. <span class="accent">Two workflows.</span></h1>
+    <p class="subtitle">Administrators prepare the course knowledge. Students focus on understanding it.</p>
+    <div class="flow overview" aria-label="Administrator publishes course knowledge, which supports student answers">
+      <div class="card"><span class="chip">ADMIN · /admin</span><h2>Prepare &amp; publish</h2><ul><li>Choose the model and guidance</li><li>Import and generate knowledge</li><li>Review passages, then publish</li></ul></div>
+      <div class="connector" aria-hidden="true">→</div>
+      <div class="card shared"><span class="chip local">SHARED COURSE KNOWLEDGE</span><svg class="database" viewBox="0 0 100 80" role="img" aria-label="Local vector database"><path d="M12 16V63C12 78 88 78 88 63V16" fill="#fff" stroke="#176b62" stroke-width="2.5"/><ellipse cx="50" cy="16" rx="38" ry="12" fill="#d6eee5" stroke="#176b62" stroke-width="2.5"/><path d="M12 37C12 52 88 52 88 37M12 52C12 67 88 67 88 52" fill="none" stroke="#176b62" stroke-width="2"/></svg><h2>Published passages</h2><p>Local embeddings + Vectra<br>Drafts and excluded sources stay out.</p></div>
+      <div class="connector" aria-hidden="true">→</div>
+      <div class="card"><span class="chip">STUDENT · /student</span><h2>Ask &amp; learn</h2><ul><li>Ask a course question</li><li>Receive a grounded explanation</li><li>Follow up and give feedback</li></ul></div>
+    </div>
+    <div class="role-grid">
+      <div class="role"><span class="role-label">LANGUAGE</span><div><strong>Admin-selected chat model through OpenRouter</strong><p>Two separate calls: prepare knowledge, then answer questions.</p></div></div>
+      <div class="role local"><span class="role-label">RETRIEVAL</span><div><strong>Local MiniLM embedding model</strong><p>Turns passages and questions into vectors for semantic search.</p></div></div>
+    </div>
+    <div class="team"><div><strong>Tensor Titans</strong><br>Admin and student workflow demonstration</div><div class="names">Suman Kumar Kalavagunta<br>Vivek Kumar Reddy Yaramada</div></div>
+    <div class="footer"><span>Current local prototype · November 17, 2026</span><span>01 / 03</span></div>
+  </section>
+  <aside class="notes"><strong>Slide 1 — opening.</strong> CourseMentor separates course administration from the student experience. The administrator chooses the model and prepares the material. Students simply ask questions. The same configured chat model supports two generation tasks, while a different local model handles semantic retrieval. This workflow builds a knowledge index; it does not train or fine-tune either model.</aside>
+
+  <section class="slide" id="slide-2" aria-labelledby="title-2">
+    <div class="masthead"><span class="brand"><i class="brand-mark" aria-hidden="true"></i>CourseMentor AI</span><span class="eyebrow">The administrator’s workflow</span></div>
+    <h1 id="title-2">Curate first. <span class="accent">Publish with review.</span></h1>
+    <p class="subtitle">The administrator controls the model, source material, publication, and tutoring guidance.</p>
+    <div class="flow admin-flow">
+      <div class="card"><span class="step">1</span><h3>Configure<br>the course</h3><p>Save the model and API key. Set assistance rules and authorize external processing.</p><span class="stage-tag">Admin action</span></div>
+      <div class="connector" aria-hidden="true">→</div>
+      <div class="card"><span class="step">2</span><h3>Import<br>source material</h3><p>Provide a public URL or actual text. Extract passages into a private preview.</p><span class="stage-tag">Source text retained</span></div>
+      <div class="connector" aria-hidden="true">→</div>
+      <div class="card"><span class="step">3</span><h3>Generate<br>knowledge</h3><p>The chat model drafts structured passages with quotes tied to original source chunks.</p><span class="stage-tag">OpenRouter model call</span></div>
+      <div class="connector" aria-hidden="true">→</div>
+      <div class="card review"><span class="step">4</span><h3>Review<br>the draft</h3><p>Compare summaries with the original text. Download seed JSON if useful.</p><span class="stage-tag">Human review</span></div>
+      <div class="connector" aria-hidden="true">→</div>
+      <div class="card teal"><span class="step">5</span><h3>Publish<br>&amp; index</h3><p>Explicitly publish. MiniLM creates vectors; Vectra activates the updated index.</p><span class="stage-tag">Local computation</span></div>
+    </div>
+    <div class="state-bar"><span>Configuration</span><span>Private draft · importing, generation, and export do not publish</span><span>Student-searchable</span></div>
+    <div class="two-notes">
+      <div class="note-panel"><h3>What a generated passage retains</h3><p>Summary text, supporting quote, original chunk reference, source location, and generation metadata.</p></div>
+      <div class="note-panel teal"><h3>What the admin can change later</h3><p>Exclude sources from new retrievals. Update hints, examples, code guidance, and staff-referral information.</p></div>
+    </div>
+    <p class="small-note">Exact quote matching checks source references, not full factual correctness. Reviewed original text can also be published without AI summarization.</p>
+    <div class="footer"><span>Source preparation → model-generated draft → administrator review → local vector index</span><span>02 / 03</span></div>
+  </section>
+  <aside class="notes"><strong>Slide 2 — administrator.</strong> The admin first chooses an OpenRouter model and supplies a source link or actual teaching text. Importing creates a private preview. Generate knowledge makes a model call and returns passages with supporting quotes. The app checks that each quote occurs in its named source chunk, but a person still needs to review the meaning. JSON export is optional. Only an explicit publication action makes the passages available for retrieval. Publication computes 384-dimensional MiniLM embeddings locally and stores them in Vectra.</aside>
+
+  <section class="slide" id="slide-3" aria-labelledby="title-3">
+    <div class="masthead"><span class="brand"><i class="brand-mark" aria-hidden="true"></i>CourseMentor AI</span><span class="eyebrow">The student’s workflow</span></div>
+    <h1 id="title-3">Ask a question. <span class="accent">Keep the setup behind the scenes.</span></h1>
+    <p class="subtitle">No model selection, API key, or knowledge-management controls on the student page.</p>
+    <span class="inbound" aria-hidden="true">→</span><span class="outbound" aria-hidden="true">→</span>
+    <div class="student-layout">
+      <div class="student-side"><span class="chip">STUDENT INPUT</span><h2>Ask about<br>a concept</h2><p>Use plain language or continue a conversation.</p><div class="bubble">“Why move away from the goal in Mountain Car?”</div></div>
+      <div class="backend"><div class="backend-label"><strong>APPLICATION BACKEND</strong><span>Server-owned guidance and model</span></div>
+        <div class="backend-row"><span class="step">1</span><div><h3>Check the request</h3><p>Apply assistance boundaries and load the admin’s guidance.</p></div></div>
+        <div class="down" aria-hidden="true">↓</div>
+        <div class="backend-row local"><span class="step">2</span><div><h3>Find relevant published material</h3><p>Embed the question locally; retrieve up to three useful passages.</p></div></div>
+        <div class="down" aria-hidden="true">↓</div>
+        <div class="backend-row"><span class="step">3</span><div><h3>Generate the explanation</h3><p>Chat model receives the question, passages, history, and tutoring rules.</p></div></div>
+        <div class="down" aria-hidden="true">↓</div>
+        <div class="backend-row"><span class="step">4</span><div><h3>Check the response</h3><p>Validate citation references and basic response constraints.</p></div></div>
+      </div>
+      <div class="student-side end"><span class="chip local">STUDENT EXPERIENCE</span><h2>Read the<br>explanation</h2><p>Ask a follow-up and leave feedback.</p><div class="bubble">Supporting <strong>Sources</strong> stay collapsed until the student wants to inspect them.</div></div>
+    </div>
+    <div class="exception-row">
+      <div><strong>Restricted or official-policy request</strong><p>Programmed guidance or staff referral before a model call.</p></div>
+      <div><strong>Insufficient relevant evidence</strong><p>Ask for clarification rather than invent course facts.</p></div>
+      <div><strong>Provider or response-check failure</strong><p>Show an error and preserve the question for retry.</p></div>
+    </div>
+    <div class="footer"><span>Rules + prompts + basic validation · no independent AI compliance judge or guarantee of correctness</span><span>03 / 03</span></div>
+  </section>
+  <aside class="notes"><strong>Slide 3 — student.</strong> Students only need a question. For an eligible request, the server retrieves up to three relevant published passages and combines them with the question, recent conversation, and admin guidance. The configured chat model then writes the explanation. Basic checks validate citation references before displaying it. Rules can handle restricted or official-policy requests before generation, while missing evidence leads to clarification. A failed model request returns an error rather than an excerpt disguised as a fresh answer. These safeguards are rules, prompts, and validation, not a separate AI compliance judge.</aside>
+
+</main>
+<nav class="toolbar" aria-label="Presentation controls"><button id="previous" type="button" aria-label="Previous slide">←</button><span id="counter" aria-live="polite">1 / 3</span><button id="next" type="button" aria-label="Next slide">→</button><button id="notes" type="button" aria-pressed="false">Speaker notes</button><button id="fullscreen" type="button">Full screen</button></nav>
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  function fitScreen() { document.documentElement.style.setProperty('--deck-scale',String(Math.min(1,(innerWidth-32)/1600,(innerHeight-100)/900))); }
+  fitScreen(); addEventListener('resize',fitScreen);
+  let current = 0;
+  function go(delta) {
+    current = Math.max(0, Math.min(slides.length - 1, current + delta));
+    slides[current].scrollIntoView({behavior:'instant',block:'start'});
+    document.getElementById('counter').textContent = `${current + 1} / ${slides.length}`;
+  }
+  document.getElementById('previous').onclick = () => go(-1);
+  document.getElementById('next').onclick = () => go(1);
+  document.getElementById('notes').onclick = event => { const shown = document.body.classList.toggle('show-notes'); event.currentTarget.setAttribute('aria-pressed',String(shown)); };
+  document.getElementById('fullscreen').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
+  addEventListener('keydown', event => {
+    if (event.key === 'ArrowRight' || event.key === 'PageDown') { event.preventDefault(); go(1); }
+    if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); go(-1); }
+  });
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting && entry.intersectionRatio > .4) {
+      current = slides.indexOf(entry.target); document.getElementById('counter').textContent = `${current + 1} / ${slides.length}`;
+    }
+  }, {threshold:[.4,.7]});
+  slides.forEach(slide => observer.observe(slide));
+</script>
+</body>
+</html>
