@@ -4,6 +4,8 @@ A tutoring prototype for the Tensor Titans CS221 project, by Suman Kumar Kalavag
 
 **Mentor demo:** [Student tutor](https://coursementor-ai.vercel.app/student) · [Admin portal](https://coursementor-ai.vercel.app/admin) (requires the admin access key). The hosted app has its own private persistent knowledge store; changes on your laptop do not automatically change the hosted collection.
 
+The November 30 deployment was published through the Vercel CLI. Automatic deployments on GitHub pushes still require the repository owner to authorize the Vercel GitHub application for this private repository; the live demo works independently of that integration.
+
 The student knowledge base starts empty. Import and generate knowledge one lecture at a time, review the model's passages, then publish. A separate legacy evaluation workspace retains the fixed 19-passage Mountain Car comparison dataset. This is not an official Stanford course service.
 
 ## Start the application
@@ -131,6 +133,8 @@ The November 16 fixed-seed retrieval smoke set found expected evidence in 6/8 se
 November 28 assistance-check update: 79 application/API regressions and the 12-check admin/student browser workflow passed. The regressions cover first-turn calculation/proof/implementation requests, mixed hint-and-answer requests, genuine conceptual hints, strict classifier/reviewer verdict parsing, bounded history, server-owned rules, timeout propagation, and withholding rejected drafts without leaking raw evidence. The browser run uses a mock provider. Small separate live GPT-4.1-mini checks exercised concept explanations, a local matrix-task block, a model-classified indirect homework refusal, and limited hints. Some isolated reviewer probes incorrectly approved completed results, including a formula and a proof; the corresponding direct requests are blocked by the earlier local gate. These development checks are not a compliance benchmark, and the reviewer must not be treated as an independent guarantee.
 
 The editable progress-report working draft and four-page report PDF (plus a references/disclosure appendix) are in [docs/progress-report](docs/progress-report/). The report identifies AI drafting and distinguishes team walkthroughs from the external student study still to be conducted.
+
+November 30 hosting verification: 81 application/API tests and 52 local service tests passed, with one Windows file-symlink test skipped. Both the native Next/Vercel build and local Worker build passed. The live Vercel browser check exercised a cited model answer, admin sign-in, protected admin APIs, and mobile layout. A temporary source was saved, generated with the configured model, published, excluded, and deleted through hosted APIs; the original 2 sources and 75 passages remained. Storage regressions cover first-save races, ETag conflicts (including weak HTTP ETags), deletion persistence, failed writes, and canceled requests. These are development checks, not a student study or proof of compliance.
 
 ## Project map
 
