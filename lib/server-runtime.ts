@@ -6,6 +6,9 @@ export interface ServerRuntime {
   COURSEMENTOR_ALLOW_EXTERNAL?: string;
   COURSEMENTOR_LOCAL_RAG_URL?: string;
   COURSEMENTOR_ADMIN_TOKEN?: string;
+  COURSEMENTOR_BACKEND?: string;
+  BLOB_READ_WRITE_TOKEN?: string;
+  COURSEMENTOR_BLOB_PATH?: string;
 }
 
 const runtime = new AsyncLocalStorage<ServerRuntime>();
@@ -26,6 +29,9 @@ export function getServerRuntime(): ServerRuntime {
     COURSEMENTOR_ALLOW_EXTERNAL: process.env.COURSEMENTOR_ALLOW_EXTERNAL,
     COURSEMENTOR_LOCAL_RAG_URL: process.env.COURSEMENTOR_LOCAL_RAG_URL,
     COURSEMENTOR_ADMIN_TOKEN: process.env.COURSEMENTOR_ADMIN_TOKEN,
+    COURSEMENTOR_BACKEND: process.env.COURSEMENTOR_BACKEND,
+    BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
+    COURSEMENTOR_BLOB_PATH: process.env.COURSEMENTOR_BLOB_PATH,
   };
 }
 

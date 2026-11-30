@@ -118,6 +118,11 @@ const passages: RetrievedPassage[] = [1, 2].map((id) => ({
 }));
 
 test("live citations are limited to existing passages and remapped with displayed sources", () => {
+  const grouped = validateLiveAnswer('Search concepts are supported by both references [2, 1].', passages, false);
+  assert.equal(grouped?.message, 'Search concepts are supported by both references [2][1].');
+  assert.equal(grouped?.citations.length, 2);
+  assert.equal(validateLiveAnswer('This has a valid citation [1] and an invented grouped reference [1, 99].', passages, false), null);
+  assert.equal(validateLiveAnswer('This has a valid citation [1] but an unsupported citation range [1-99].', passages, false), null);
   const result = validateLiveAnswer("A* uses an estimate of the remaining cost [2].", passages, false);
   assert.equal(result?.message, "A* uses an estimate of the remaining cost [1].");
   assert.equal(result?.citations[0].documentId, "doc-2");
@@ -127,19 +132,24 @@ test("live citations are limited to existing passages and remapped with displaye
 });
 
 test("live responses use approved evidence and identify their provider", async () => {
-  let called = 0;
+  const stages: string[] = [];
   const fetcher = (async (url: RequestInfo | URL, init?: RequestInit) => {
-    called += 1;
     assert.equal(url, "https://openrouter.ai/api/v1/chat/completions");
     const payload = JSON.parse(init!.body as string);
     assert.equal(payload.model, "test/model");
     assert.deepEqual(payload.provider, { data_collection: "deny" });
     assert.equal(payload.messages[0].role, "system");
-    assert.equal(JSON.parse(payload.messages[1].content).references.length, 1);
+    const context = JSON.parse(payload.messages[1].content);
+    if (context.task !== "review_assistance") assert.equal(context.references.length, 1);
+    else assert.equal(context.references, undefined);
+    stages.push(context.task ?? "generate");
+    if (context.task === "classify_assistance") return Response.json({ choices: [{ message: { content: JSON.stringify({ decision: "concept" }) } }] });
+    if (context.task === "review_assistance") return Response.json({ choices: [{ message: { content: JSON.stringify({ decision: "allow" }) } }] });
+    assert.equal(context.task, undefined, "Unexpected model stage");
     return Response.json({ choices: [{ message: { content: "A* combines the path cost so far with a heuristic estimate of remaining cost [1]. What would happen if that estimate were always zero?" } }] });
   }) as typeof fetch;
   const response = await provideTutorResponse(request, configured, fetcher);
-  assert.equal(called, 1);
+  assert.deepEqual(stages, ["classify_assistance", "generate", "review_assistance"]);
   assert.equal(response.provider, "live");
   assert.equal(response.citations.length, 1);
 });
@@ -152,11 +162,22 @@ test("provider failures fall back honestly and never expose upstream error text"
   assert.equal(JSON.stringify(response).includes(configured.OPENROUTER_API_KEY), false);
 });
 
-test("invalid model citations cause a sample fallback", async () => {
-  const fetcher = (async () => Response.json({ choices: [{ message: { content: "A* magically solves all search problems without assumptions [99]." } }] })) as typeof fetch;
+test("invalid model citations withhold the candidate answer without displaying source excerpts", async () => {
+  const stages: string[] = [];
+  const fetcher = (async (_url: RequestInfo | URL, init?: RequestInit) => {
+    const context = JSON.parse(JSON.parse(init!.body as string).messages[1].content);
+    stages.push(context.task ?? "generate");
+    if (context.task === "classify_assistance") return Response.json({ choices: [{ message: { content: JSON.stringify({ decision: "concept" }) } }] });
+    assert.equal(context.task, undefined, "Invalid citations must be rejected before model review");
+    return Response.json({ choices: [{ message: { content: "A* magically solves all search problems without assumptions [99]." } }] });
+  }) as typeof fetch;
   const response = await provideTutorResponse(request, configured, fetcher);
   assert.equal(response.provider, "sample");
-  assert.match(response.policyNotice, /failed checks/);
+  assert.equal(response.kind, "clarification");
+  assert.deepEqual(response.citations, []);
+  assert.deepEqual(stages, ["classify_assistance", "generate"]);
+  assert.doesNotMatch(JSON.stringify(response), /magically solves/);
+  assert.equal(JSON.stringify(response).includes(request.documents[0].content), false);
 });
 
 test("runtime configuration stays isolated between concurrent requests", async () => {
@@ -207,11 +228,15 @@ test("a transient connection overrides server defaults without persisting or ech
     const payload = JSON.parse(init!.body as string);
     assert.equal(payload.model, "session/model");
     assert.equal((init!.body as string).includes(connection.apiKey), false);
+    const context = JSON.parse(payload.messages[1].content);
+    if (context.task === "classify_assistance") return Response.json({ choices: [{ message: { content: JSON.stringify({ decision: "concept" }) } }] });
+    if (context.task === "review_assistance") return Response.json({ choices: [{ message: { content: JSON.stringify({ decision: "allow" }) } }] });
+    assert.equal(context.task, undefined, "Unexpected model stage");
     return Response.json({ choices: [{ message: { content: "A* ranks the frontier by combining the cost so far and the estimated remaining cost [1]." } }] });
   }) as typeof fetch;
   const response = await provideTutorResponse({ ...request, connection }, server, fetcher);
   assert.equal(response.provider, "live");
-  assert.equal(calls, 1);
+  assert.equal(calls, 3);
   assert.deepEqual(server, configured);
   assert.equal(JSON.stringify(response).includes(connection.apiKey), false);
   assert.equal("connection" in response, false);

@@ -44,6 +44,7 @@ export default defineConfig(async ({ command }) => {
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
   return {
+    resolve: { alias: [{ find: /(?:\.\.\/local-rag\/hosted-backend\.mjs|.*\/local-rag\/hosted-backend\.mjs)$/, replacement: new URL('./local-rag/hosted-disabled.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1') }] },
     server: {
       ...(managedLinux
         ? { host: "0.0.0.0", allowedHosts: ["terminal.local"] }

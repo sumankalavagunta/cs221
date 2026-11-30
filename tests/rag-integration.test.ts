@@ -49,15 +49,20 @@ test("semantic evidence reaches the selected model with level and strategy instr
     if (String(url).includes("/search")) return searchResult();
     const body = JSON.parse(init!.body as string);
     assert.equal(body.model, live.COURSEMENTOR_MODEL);
+    const context = JSON.parse(body.messages[1].content);
+    if (context.task !== "review_assistance") {
+      assert.equal(context.references[0].text, passage.content);
+      assert.equal(context.references.length, 1);
+    } else assert.equal(context.references, undefined, "Completion review must not treat available source text as permission to solve a task");
+    if (context.task === "classify_assistance") return Response.json({ choices: [{ message: { content: JSON.stringify({ decision: "concept" }) } }] });
+    if (context.task === "review_assistance") return Response.json({ choices: [{ message: { content: JSON.stringify({ decision: "allow" }) } }] });
+    assert.equal(context.task, undefined, "Unexpected model stage");
     assert.match(body.messages[0].content, /beginner explanations/);
     assert.match(body.messages[0].content, /course rules|official course rules/i);
-    const context = JSON.parse(body.messages[1].content);
-    assert.equal(context.references[0].text, passage.content);
-    assert.equal(context.references.length, 1);
     return Response.json({ choices: [{ message: { content: "The weak engine makes building momentum useful before climbing toward the flag [1]. What changes as the car rolls downhill?" } }] });
   }) as typeof fetch;
   const result = await provideTutorResponse(request, live, fetcher);
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 4);
   assert.equal(result.provider, "live");
   assert.equal(result.retrieval?.embeddingModel, "Xenova/all-MiniLM-L6-v2");
 });

@@ -18,12 +18,16 @@ const fetcher = async (url, options) => {
     const chunk = input.chunks[0];
     content = JSON.stringify({ passages: [{ title: 'Energy storage and release', content: chunk.content,
       support: [{ sourceChunkId: chunk.id, quote: chunk.content.slice(0, 100) }] }] });
-  } else {
+  } else if (input.task === 'classify_assistance') {
+    content = JSON.stringify({ decision: input.assistanceContext?.restrictedTask ? 'hint_only' : 'concept' });
+  } else if (input.task === 'review_assistance') {
+    content = JSON.stringify({ decision: 'allow' });
+  } else if (input.task === undefined && typeof input.question === 'string' && Array.isArray(input.references)) {
     const evidence = input.references[0]?.text ?? '';
     content = evidence.includes('Violet Pendulum')
       ? 'The Violet Pendulum stores energy in a spring before release. Releasing it turns stored spring energy into motion [1]. What happens when the latch is released?'
       : 'The provided course passage describes how the system changes over time [1]. Which part would you like to explore?';
-  }
+  } else throw new Error('Unexpected QA completion stage.');
   return Response.json({ choices: [{ message: { content }, finish_reason: 'stop' }] });
 };
 const runtime = { status: 'initializing', progress: 'Preparing isolated QA data' };

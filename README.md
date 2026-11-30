@@ -1,22 +1,28 @@
 # CourseMentor AI
 
-A local tutoring prototype for the Tensor Titans CS221 project, by Suman Kumar Kalavagunta and Vivek Kumar Reddy Yaramada. An administrator configures the course model, prepares and publishes knowledge, and sets tutoring guidance. Students open a separate page and ask questions.
+A tutoring prototype for the Tensor Titans CS221 project, by Suman Kumar Kalavagunta and Vivek Kumar Reddy Yaramada. An administrator configures the course model, prepares and publishes knowledge, and sets tutoring guidance. Students open a separate page and ask questions. It runs locally or on Vercel.
+
+**Mentor demo:** [Student tutor](https://coursementor-ai.vercel.app/student) · [Admin portal](https://coursementor-ai.vercel.app/admin) (requires the admin access key). The hosted app has its own private persistent knowledge store; changes on your laptop do not automatically change the hosted collection.
 
 The student knowledge base starts empty. Import and generate knowledge one lecture at a time, review the model's passages, then publish. A separate legacy evaluation workspace retains the fixed 19-passage Mountain Car comparison dataset. This is not an official Stanford course service.
 
 ## Start the application
 
-Use Node.js 22.13 or newer. For a fresh checkout:
+Install Git and Node.js 22.x (at least 22.13). These commands work in PowerShell, macOS Terminal, and Linux shells. For a private repository, first sign into GitHub with an owner/collaborator account and accept any pending invitation. For a fresh checkout:
 
 ```powershell
 git clone https://github.com/sumankalavagunta/cs221.git
 cd cs221
-npm install
-npm run demo:setup
+npm ci --onnxruntime-node-install=skip
+npm --prefix local-rag ci --onnxruntime-node-install=skip
 npm run demo
 ```
 
-For the existing local workspace, run `npm run demo` from `D:\projects\cs221\coursementor-ai`. Stop an older demo with Ctrl+C in its terminal before restarting. `demo:setup` installs the local service dependencies. The launcher starts the app on port 5173 and the retrieval service on port 4318. Keep that terminal open; Ctrl+C stops both services.
+Run npm commands from the cloned `cs221` directory containing `package.json`. In the original development workspace that directory is `D:\projects\cs221\coursementor-ai`; the parent `D:\projects\cs221` does not contain the app's package file. Keep the demo terminal open and stop both services with Ctrl+C. First startup downloads the embedding model; later local runs use its cache.
+
+For Vercel deployment and mentor access, see [the hosting instructions](docs/VERCEL_DEPLOYMENT.md). The hosted app uses private durable Blob storage; the local demo continues using files on your machine.
+
+The launcher starts the app on port 5173 and the retrieval service on port 4318. Stop an older demo before starting another on the same ports.
 
 | Page | Purpose |
 | --- | --- |
@@ -47,13 +53,20 @@ The importer accepts public HTML, plain text, Markdown, and supported GitHub Pyt
 
 AI knowledge generation is a separate, bounded operation: at most 50,000 source characters and 100 input chunks per call, producing at most 24 generated passages. Oversized input is rejected rather than silently truncated. Supporting quotes must exactly match their named original chunks. This verifies provenance, not whether every generated claim follows from the quote. Admin review remains necessary before publication.
 
-The rule-based teaching controller and explicit assistance instructions guide the answer model. There is no independent second-model compliance reviewer, trained student-mastery model, or guarantee against incorrect or inappropriate answers. A published source is not proof of instructor approval or permission for external processing.
+The answer path uses several checks in sequence:
+
+1. A local rule gate stops explicit requests for completed work, concrete task results, instruction overrides, and official course-rule questions. It checks up to 24 recent messages and handles first-turn task prompts as well as rephrased follow-ups.
+2. If retrieval supplies evidence, a separate call to the configured model classifies the request as a general concept, limited task hint, finished-work request, or staff referral. Refusals and referrals stop before answer generation. An ambiguous exercise can receive a limited hint only when the administrator enables hints.
+3. The answer call receives the permitted assistance mode, course guidance, bounded conversation history, any earlier restricted task, and retrieved passages as untrusted reference data.
+4. After citation/format checks, a fresh call compares the draft with the question and conversation to detect completed exercise results. It does not receive a permissive earlier classification or reference text as an excuse to give a solution. Only an explicit, valid approval releases it. Invalid verdicts or rejected drafts are withheld; neither the draft nor raw evidence is shown as a fallback. This completion check does not verify factual grounding.
+
+Classification and review use the **same administrator-selected OpenRouter model in separate calls**, not a separately trained homework classifier. An accepted live answer therefore normally uses three model calls and can cost more and take longer than before. Each call has a 15-second application timeout, with a 45-second total model-workflow budget after retrieval. The local rules can stop obvious requests without these calls. There is no guarantee against incorrect or inappropriate answers: an unmarked assignment can resemble an ordinary concept question, and model decisions can be wrong. A published source is not proof of instructor approval or permission for external processing.
 
 Retrieval searches a newly named topic on its own, even for a short question such as "what is back propagation". Only referential follow-ups such as "explain it more simply" borrow the preceding question. If published retrieval finds no qualifying passages, the student receives an insufficient-evidence message and the answer model is not called. Similarity and valid citation numbers still do not prove that every generated claim is supported.
 
-**Admin > Tutoring guidance > Always-on tutoring rules** lists the built-in assignment, citation, and staff-referral boundaries separately from the three editable teaching options. There is no custom instructor-policy document field. Student requests include up to 24 recent messages. A bounded wording/overlap check carries a previously restricted task into matching follow-ups; clear restatements are stopped before retrieval or model generation. Permitted intermediate questions include the earlier task as untrusted context with explicit instructions to withhold its finished result. This is a prototype heuristic, not a semantic compliance judge; it can miss paraphrases or context omitted from the conversation window.
+**Admin > Tutoring guidance > Always-on tutoring rules** lists the built-in assignment, citation, and staff-referral boundaries separately from the three editable teaching options. There is no custom instructor-policy document field. The same bounded history is sent to classification, generation, and review; long messages are explicitly excerpted. A detected earlier restricted task is supplied separately as untrusted context. The model checks supplement the wording/overlap heuristic but cannot recover history omitted by the client or outside the conversation window. There is no trained student-mastery model.
 
-## Storage and credentials
+## Local storage and credentials
 
 | Location | Contents |
 | --- | --- |
@@ -70,7 +83,7 @@ Drafts and excluded sources stay in admin storage but are omitted from the stude
 
 ## Legacy comparison workspace
 
-The `/` route remains a separate experimental workspace. It offers original notes, browser-local uploads, the fixed Mountain Car seed, keyword-versus-semantic retrieval, explanation-level controls, and guided/baseline comparisons. Its session-only OpenRouter connection and explicitly labeled sample fallback are legacy behavior; they do not describe `/student`.
+In the local demo, `/` remains a separate experimental workspace. It offers original notes, browser-local uploads, the fixed Mountain Car seed, keyword-versus-semantic retrieval, explanation-level controls, and guided/baseline comparisons. Its session-only OpenRouter connection and explicitly labeled sample fallback are legacy behavior; they do not describe `/student`. The hosted `/` redirects to `/student`.
 
 The fixed seed is independent of later admin publications and exclusions. Uploads in that old workspace are not automatically embedded into the student collection. Use `/admin` for the shared course knowledge base. The earlier workflow is documented in [docs/MOUNTAINCAR_DEMO.md](docs/MOUNTAINCAR_DEMO.md).
 
@@ -115,6 +128,8 @@ Latest development verification through November 21: TypeScript checking, the pr
 
 The November 16 fixed-seed retrieval smoke set found expected evidence in 6/8 semantic queries and 3/8 keyword queries; both abstained on the one unrelated query. Semantic search missed two paraphrases. These are author-created development cases, not a held-out benchmark or evidence of learning gains. The automated browser checks do not use real-key OpenRouter completions.
 
+November 28 assistance-check update: 79 application/API regressions and the 12-check admin/student browser workflow passed. The regressions cover first-turn calculation/proof/implementation requests, mixed hint-and-answer requests, genuine conceptual hints, strict classifier/reviewer verdict parsing, bounded history, server-owned rules, timeout propagation, and withholding rejected drafts without leaking raw evidence. The browser run uses a mock provider. Small separate live GPT-4.1-mini checks exercised concept explanations, a local matrix-task block, a model-classified indirect homework refusal, and limited hints. Some isolated reviewer probes incorrectly approved completed results, including a formula and a proof; the corresponding direct requests are blocked by the earlier local gate. These development checks are not a compliance benchmark, and the reviewer must not be treated as an independent guarantee.
+
 The editable progress-report working draft and four-page report PDF (plus a references/disclosure appendix) are in [docs/progress-report](docs/progress-report/). The report identifies AI drafting and distinguishes team walkthroughs from the external student study still to be conducted.
 
 ## Project map
@@ -130,8 +145,9 @@ The editable progress-report working draft and four-page report PDF (plus a refe
 | `local-rag/knowledge-store.mjs` | Draft/published state, guidance, and atomic index replacement. |
 | `local-rag/source-import.mjs` | Bounded public-source import and text extraction. |
 | `lib/model-provider.ts` | Retrieval, tutoring generation, and response checks. |
+| `lib/assistance-guard.ts` | Model request classification, strict verdict parsing, bounded context, and draft review. |
 | `lib/teaching-controller.ts` | Explicit prototype teaching-strategy selection. |
 | `data/mountaincar.seed.json` | Original fixed 19-passage comparison seed. |
 | `docs/DESIGN.md` | Current design contract and separation from the legacy workspace. |
 
-This work is local-only. The previous Sites registration remains in `.openai/hosting.json`; no deployment URL has been verified. The course project still needs reviewed evaluation cases and a user study measuring useful, permitted clarification.
+Vercel uses the separate `npm run build:vercel` target; `npm run build` retains the local Worker build. The previous Sites registration remains in `.openai/hosting.json`. The course project still needs reviewed evaluation cases and a user study measuring useful, permitted clarification.

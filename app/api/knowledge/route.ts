@@ -11,6 +11,6 @@ export async function GET(): Promise<Response> {
     if (!Array.isArray(corpus.sources)) throw new Error();
     return Response.json({ status: "ready", model: body.model, dimensions: body.dimensions, chunkCount: corpus.sources.length, corpus: { ...corpus, id: corpus.id ?? corpus.corpusId }, policy }, { headers: noStore });
   } catch {
-    return Response.json({ status: env.COURSEMENTOR_LOCAL_RAG_URL ? "unavailable" : "not_configured", corpus: { id: "coursementor-published-v1", title: "Published course materials", sources: [] }, policy: null }, { headers: noStore });
+    return Response.json({ status: env.COURSEMENTOR_LOCAL_RAG_URL || env.COURSEMENTOR_BACKEND === 'vercel-blob' ? "unavailable" : "not_configured", corpus: { id: "coursementor-published-v1", title: "Published course materials", sources: [] }, policy: null }, { headers: noStore });
   }
 }

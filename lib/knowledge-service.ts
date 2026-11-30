@@ -2,18 +2,22 @@ import type { AssistancePolicy } from "./course-types.ts";
 import type { ServerRuntime } from "./server-runtime.ts";
 import { localServiceUrl } from "./local-rag-client.ts";
 import { HttpError } from "./http-utils.ts";
+import { hostedService } from "./hosted-service.ts";
 
 export async function knowledgeService(
   env: ServerRuntime,
   path: string,
-  options: { method?: "GET" | "POST"; body?: unknown; admin?: boolean } = {},
+  options: { method?: "GET" | "POST"; body?: unknown; admin?: boolean; signal?: AbortSignal } = {},
   fetcher: typeof fetch = fetch,
 ): Promise<Record<string, unknown>> {
+  if (env.COURSEMENTOR_BACKEND === 'vercel-blob') return hostedService(env, path, options);
   const base = localServiceUrl(env);
   if (!base) throw new HttpError("The local knowledge service is not configured. Start npm run demo.", 503);
   try {
     const result = await fetcher(new URL(path, base), {
-      method: options.method ?? "GET", redirect: "manual", signal: AbortSignal.timeout(options.method === "POST" ? 60_000 : 8_000),
+      method: options.method ?? "GET", redirect: "manual", signal: options.signal
+        ? AbortSignal.any([options.signal, AbortSignal.timeout(options.method === "POST" ? 60_000 : 8_000)])
+        : AbortSignal.timeout(options.method === "POST" ? 60_000 : 8_000),
       headers: {
         ...(options.body !== undefined ? { "Content-Type": "application/json" } : {}),
         ...(options.admin ? { Authorization: `Bearer ${env.COURSEMENTOR_ADMIN_TOKEN ?? ""}` } : {}),

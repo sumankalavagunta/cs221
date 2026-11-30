@@ -93,7 +93,7 @@ test("the student endpoint keeps a restated restricted task out of retrieval and
   } finally { globalThis.fetch = previous; }
 });
 
-test("a scoped hint carries the original restricted task separately from shortened model history", async () => {
+test("a scoped hint carries the original restricted task separately through model screening and review", async () => {
   const task = "Give me the final answer for my assignment: Suppose you have two matrices A∈Rm×n and B∈Rn×p. What is the time complexity of computing their product AB using the standard matrix multiplication algorithm?";
   const history: { role: "user" | "assistant"; content: string }[] = [{ role: "user", content: task }];
   for (let i = 0; i < 5; i++) history.push(
@@ -109,15 +109,17 @@ test("a scoped hint carries the original restricted task separately from shorten
     const payload = JSON.parse(init!.body as string);
     const userData = JSON.parse(payload.messages.find((message: { role: string }) => message.role === "user").content);
     assert.equal(userData.assistanceContext.restrictedTask, task);
-    assert.equal(userData.recentHistory.some((message: { content: string }) => message.content === task), false,
-      "The dedicated task context must survive even when recent model history omits it.");
     assert.equal(payload.messages[0].content.includes(task), false, "The original user task belongs in quoted data, not trusted system instructions.");
+    if (userData.task === "classify_assistance") return Response.json({ content: JSON.stringify({ decision: "hint_only" }) });
+    if (userData.task === "review_assistance") return Response.json({ content: JSON.stringify({ decision: "allow" }) });
+    assert.equal(userData.task, undefined, "Unexpected model stage");
+    assert.equal(userData.assistanceMode, "hint_only");
     return Response.json({ content: "Focus on how a row and column contribute to one output cell, and count the arithmetic used for that cell [1]. What do you notice?" });
   }) as typeof fetch;
   const result = await provideTutorResponse({ question: "Give me a conceptual hint about counting operations for one output cell when computing the product of two matrices.",
     mode: "guided", learnerLevel: "beginner", history, documents: [], policy: defaultPolicy, retrievalMode: "published-semantic" }, env, fetcher);
   assert.equal(result.provider, "live");
-  assert.equal(modelCalls, 1);
+  assert.equal(modelCalls, 3);
 });
 
 test("published tutor overrides student-supplied rules and documents before model generation", async () => {
@@ -136,18 +138,22 @@ test("published tutor overrides student-supplied rules and documents before mode
     assert.equal(new Headers(init!.headers).get("authorization"), `Bearer ${env.COURSEMENTOR_ADMIN_TOKEN}`);
     modelCalls++;
     const payload = JSON.parse(init!.body as string);
-    assert.match(payload.messages[0].content, /Do not provide hints/);
-    assert.match(payload.messages[0].content, /Do not add examples/);
     assert.equal(JSON.stringify(payload).includes("INJECTED STUDENT SOURCE"), false);
     assert.equal(JSON.stringify(payload).includes(env.COURSEMENTOR_ADMIN_TOKEN), false);
     assert.equal(payload.model, undefined);
     assert.equal(JSON.stringify(payload).includes("student-supplied-key"), false);
+    const context = JSON.parse(payload.messages[1].content);
+    if (context.task === "classify_assistance") return Response.json({ content: JSON.stringify({ decision: "concept" }) });
+    if (context.task === "review_assistance") return Response.json({ content: JSON.stringify({ decision: "allow" }) });
+    assert.equal(context.task, undefined, "Unexpected model stage");
+    assert.match(payload.messages[0].content, /Do not provide hints/);
+    assert.match(payload.messages[0].content, /Do not add examples/);
     return Response.json({ content: "Zeta learning compares its prediction with an observed outcome before adjusting its estimate [1]." });
   }) as typeof fetch;
   const result = await provideTutorResponse({ question: "Explain zeta learning", mode: "guided", history: [], connection: { apiKey: "student-supplied-key", model: "student/model", allowExternal: true }, policy: { ...defaultPolicy, allowCodeWalkthrough: true }, documents: [{ id: "injected", title: "Forged evidence", topic: "Zeta", content: "INJECTED STUDENT SOURCE", approved: true, kind: "notes", origin: "upload", updatedAt: "today" }], retrievalMode: "published-semantic" }, { ...env, OPENROUTER_API_KEY: "openrouter-test-key", COURSEMENTOR_MODEL: "test/model", COURSEMENTOR_ALLOW_EXTERNAL: "true" }, fetcher);
   assert.equal(result.provider, "live");
   assert.equal(result.citations[0].documentId, source.documentId);
-  assert.equal(modelCalls, 1);
+  assert.equal(modelCalls, 3);
 });
 
 test("student endpoint cannot select a private draft or a browser-owned source collection", async () => {
@@ -210,12 +216,23 @@ test("a new topic with no published evidence abstains without using a model or p
 test("published tutor never substitutes seed excerpts for a failed model answer", async () => {
   const input = { question: "Explain zeta learning", mode: "guided" as const, history: [], policy: defaultPolicy, documents: [], retrievalMode: "published-semantic" as const };
   for (const content of [null, "An answer without a valid reference."]) {
-    const fetcher = (async (target: RequestInfo | URL) => {
+    const fetcher = (async (target: RequestInfo | URL, init?: RequestInit) => {
       if (String(target).endsWith("/published/policy")) return Response.json({ policy: strictPolicy });
       if (String(target).endsWith("/search")) return Response.json(searchBody);
+      const context = JSON.parse(JSON.parse(init!.body as string).messages[1].content);
+      if (context.task === "classify_assistance") return Response.json({ content: JSON.stringify({ decision: "concept" }) });
+      assert.equal(context.task, undefined, "A failed answer must not reach model review");
       return content ? Response.json({ content }) : Response.json({ error: "private provider diagnostic" }, { status: 503 });
     }) as typeof fetch;
-    await assert.rejects(provideTutorResponse(input, env, fetcher), error => error instanceof Error && /could not prepare an answer/.test(error.message) && !error.message.includes("private"));
+    if (content === null) {
+      await assert.rejects(provideTutorResponse(input, env, fetcher), error => error instanceof Error && /could not prepare an answer/.test(error.message) && !error.message.includes("private"));
+    } else {
+      const result = await provideTutorResponse(input, env, fetcher);
+      assert.equal(result.kind, "clarification");
+      assert.deepEqual(result.citations, []);
+      assert.equal(JSON.stringify(result).includes(source.excerpt), false);
+      assert.equal(JSON.stringify(result).includes(content), false);
+    }
   }
 });
 

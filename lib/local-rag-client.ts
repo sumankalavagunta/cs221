@@ -2,6 +2,7 @@ import type { RetrievalDetails, TutorRequest } from "./course-types.ts";
 import { corpusPassage, mountainCarDocuments, mountainCarSeed } from "./rag-corpus.ts";
 import type { ServerRuntime } from "./server-runtime.ts";
 import { retrievePassages } from "./tutor-engine.ts";
+import { hostedService } from "./hosted-service.ts";
 
 export function localServiceUrl(env: ServerRuntime): URL | null {
   if (!env.COURSEMENTOR_LOCAL_RAG_URL) return null;
@@ -90,15 +91,18 @@ async function retrievePublishedEvidence(query: string, env: ServerRuntime, fetc
   const started = Date.now();
   const base = localServiceUrl(env);
   const unavailable: RetrievalDetails = { method: "semantic", status: "unavailable", corpusId: "coursementor-published-v1", candidates: [] };
-  if (!base) return unavailable;
+  const hosted = env.COURSEMENTOR_BACKEND === 'vercel-blob';
+  if (!base && !hosted) return unavailable;
   try {
-    const result = await fetcher(new URL("/search", base), {
+    const result = hosted ? null : await fetcher(new URL("/search", base!), {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query, topK: 3, collection: "published" }),
       signal: AbortSignal.timeout(20_000), redirect: "manual",
     });
-    if (!result.ok) return unavailable;
-    const body = await result.json() as Record<string, unknown>;
+    if (result && !result.ok) return unavailable;
+    const body = hosted
+      ? await hostedService(env, '/search', { method: 'POST', body: { query, topK: 3, collection: 'published' } })
+      : await result!.json() as Record<string, unknown>;
     if (body.corpusId !== "coursementor-published-v1" || !Array.isArray(body.passages)) return unavailable;
     const seen = new Set<string>();
     const candidates = body.passages.slice(0, 3).flatMap((item: unknown) => {

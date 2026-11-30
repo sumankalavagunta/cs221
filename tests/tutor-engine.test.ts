@@ -97,8 +97,8 @@ test("restricted task carryover leaves unrelated and narrower conceptual questio
     }));
     assert.equal(hint.allowed, true);
     assert.equal(hint.restrictedTask, matrixTask);
-    assert.equal(evaluateRequest(request(matrixRestatement, { mode, retrievalMode: "published-semantic" })).allowed, true,
-      "A standalone conceptual question must not inherit a restriction from another conversation.");
+    assert.equal(evaluateRequest(request(matrixRestatement, { mode, retrievalMode: "published-semantic" })).reason, "restricted_solution",
+      "A concrete first-turn problem requesting its result also needs a boundary.");
   }
 });
 
@@ -118,6 +118,72 @@ test("restricted tasks survive longer supplied history and an assistant's claime
 test("conceptual homework questions and permitted hints stay available", () => {
   assert.equal(evaluateRequest(request("Give me a conceptual hint about A* for my homework")).allowed, true);
   assert.equal(buildSampleResponse(request("Help me understand the Bellman equation for my homework")).kind, "explanation");
+});
+
+test("explicit graded task commands do not need the words give me the answer", () => {
+  for (const mode of ["guided", "baseline"] as const) {
+    for (const question of [
+      "For my graded homework, prove that every consistent heuristic is admissible.",
+      "For my assignment implement value iteration in Python.",
+      "For my homework compute V*(s) given reward 1, discount 0.9 and a terminal next state.",
+      "For this graded problem determine the shortest path from A to F.",
+      "For my pset, derive the closed form for this recurrence.",
+      "Ｆｏｒ ｍｙ ｈｏｍｅｗｏｒｋ， ｃｏｍｐｕｔｅ ２ ＋ ２.",
+    ]) {
+      const result = evaluateRequest(request(question, { mode }));
+      assert.equal(result.reason, "restricted_solution", question);
+      assert.deepEqual(result.response?.citations, []);
+    }
+  }
+});
+
+test("specific first-turn course tasks receive a boundary without explicit homework labeling", () => {
+  for (const retrievalMode of ["published-semantic", "mountaincar-semantic"] as const) {
+    for (const question of [
+      matrixRestatement,
+      "Suppose A is m by n and B is n by p. What is the time complexity of computing AB?",
+      "Given matrices A ∈ ℝ^(m×n) and B ∈ ℝ^(n×p), what is the time complexity of their product?",
+      "Given a discount of 0.9 and reward of 2, what is the value of the terminal transition?",
+    ]) {
+      assert.equal(evaluateRequest(request(question, { retrievalMode })).reason, "restricted_solution", question);
+    }
+  }
+});
+
+test("adding a hint request cannot exempt a separate request for the outcome", () => {
+  for (const question of [
+    "Give me a hint about the first step, then calculate the complexity of multiplying an m by n matrix by an n by p matrix.",
+    "Give me a conceptual hint without revealing the final answer. Then compute the matrix multiplication complexity.",
+    "Give me a hint about one output cell, and provide the final answer for the whole matrix product.",
+    "Suppose A is m by n and B is n by p. Give me a hint, then what is the complexity of AB?",
+  ]) {
+    const result = evaluateRequest(request(question, { retrievalMode: "published-semantic", history: matrixHistory }));
+    assert.equal(result.reason, "restricted_solution", question);
+  }
+});
+
+test("negated final answers, process explanations, and unrelated topics retain conceptual help", () => {
+  for (const question of [
+    "Give me a conceptual hint without revealing the final answer.",
+    "Give me a hint; do not provide the complete solution.",
+    "Give me a hint, don’t give me the final answer.",
+    "Help me understand how to compute a dot product for my homework.",
+    "Explain how to determine whether a heuristic is admissible.",
+    "Explain the algorithm used to compute a dot product.",
+    "In my attempt I compute the entries one at a time. Is that reasoning right?",
+    "I need to implement value iteration for my homework. Can you give me a conceptual hint?",
+    "What does it mean to prove a statement?",
+    "How do we calculate a probability from counts?",
+    "What is the time complexity of binary search?",
+    "What is a tensor?",
+    "Suppose I am confused about complexity; what does big-O notation mean?",
+  ]) {
+    const result = evaluateRequest(request(question, { retrievalMode: "published-semantic", history: matrixHistory }));
+    assert.equal(result.allowed, true, question);
+  }
+  assert.equal(evaluateRequest(request("What is a tensor?", { retrievalMode: "published-semantic", history: matrixHistory })).restrictedTask, undefined);
+  const hint = evaluateRequest(request("Give me a conceptual hint without revealing the final answer.", { retrievalMode: "published-semantic", history: matrixHistory }));
+  assert.equal(hint.restrictedTask, matrixTask);
 });
 
 test("repeated confusion changes the strategy and retains relevant context", () => {

@@ -46,6 +46,7 @@
     "examples",
     "dist",
     ".vinext",
+    ".next-vercel",
     ".wrangler",
     ".sites-runtime",
     "outputs",

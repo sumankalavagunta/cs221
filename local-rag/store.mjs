@@ -3,12 +3,12 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { LocalIndex } from 'vectra';
-import { embed, loadEmbedder, MODEL, MODEL_REVISION, DIMENSIONS } from './embeddings.mjs';
+import { embed, MODEL, MODEL_REVISION, DIMENSIONS } from './embeddings.mjs';
 
-export const SEED_PATH = fileURLToPath(new URL('../data/mountaincar.seed.json', import.meta.url));
+export const SEED_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'mountaincar.seed.json');
 export const DATA_PATH = process.env.COURSEMENTOR_RAG_DATA_DIR
   ? path.resolve(process.env.COURSEMENTOR_RAG_DATA_DIR)
-  : fileURLToPath(new URL('./.data/', import.meta.url));
+  : path.join(path.dirname(fileURLToPath(import.meta.url)), '.data');
 // A provisional abstention threshold, not a probability of correctness.
 // Report failures on the checked-in smoke set; do not claim calibration.
 export const MIN_SIMILARITY = 0.30;
@@ -60,8 +60,7 @@ export async function openStore({ onProgress = () => {}, corpus: suppliedCorpus,
   // separately purges historical published caches containing the removed source.
   const indexPath = path.join(dataPath, fingerprint.slice(0, 20));
   const index = new LocalIndex(indexPath);
-  onProgress('Loading the local embedding model');
-  await loadEmbedder();
+  // A persisted vector index (or empty collection) needs no model until search.
   let cached = false;
   if (await index.isIndexCreated()) {
     const items = await index.listItems();
@@ -98,7 +97,7 @@ export async function openStore({ onProgress = () => {}, corpus: suppliedCorpus,
   const manifest = {
     schemaVersion: 1, corpusId: corpus.corpusId, model: MODEL, modelRevision: MODEL_REVISION, dimensions: DIMENSIONS,
     dtype: 'q8', chunkCount: corpus.sources.length, fingerprint,
-    index: path.relative(fileURLToPath(new URL('../', import.meta.url)), path.join(indexPath, 'index.json')).split(path.sep).join('/'),
+    index: path.relative(path.dirname(path.dirname(fileURLToPath(import.meta.url))), path.join(indexPath, 'index.json')).split(path.sep).join('/'),
     minimumSimilarity: MIN_SIMILARITY,
   };
   if (writeManifest) await writeFile(path.join(dataPath, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');

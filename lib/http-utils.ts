@@ -7,7 +7,17 @@ export const noStore = { "Cache-Control": "no-store" };
 
 export function checkSameOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  if ((origin && origin !== new URL(request.url).origin) || request.headers.get("sec-fetch-site") === "cross-site") {
+  const target = new URL(request.url);
+  // Native Next may construct request.url with its internal listening hostname.
+  // The HTTP Host remains the browser-facing authority, including on Vercel.
+  const host = request.headers.get('host') ?? target.host;
+  const forwardedProtocol = request.headers.get('x-forwarded-proto');
+  const protocol = forwardedProtocol === 'https' || forwardedProtocol === 'http' ? `${forwardedProtocol}:` : target.protocol;
+  let matches = !origin;
+  if (origin) {
+    try { const supplied = new URL(origin); matches = supplied.origin === `${protocol}//${host}`; } catch { matches = false; }
+  }
+  if (!matches || request.headers.get("sec-fetch-site") === "cross-site") {
     throw new HttpError("Requests must come from this application.", 403);
   }
 }

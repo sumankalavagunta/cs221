@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "npm ci --onnxruntime-node-install=skip && npm --prefix local-rag ci --onnxruntime-node-install=skip",
+  "buildCommand": "npm run build:vercel",
+  "outputDirectory": ".next-vercel",
+  "functions": {
+    "app/api/**/*.ts": { "maxDuration": 120 }
+  },
+  "env": {
+    "COURSEMENTOR_BACKEND": "vercel-blob",
+    "COURSEMENTOR_NATIVE_NEXT": "1"
+  }
+}

@@ -1,0 +1,40 @@
+# Dependencies are installed on Linux by the deployment build.
+node_modules
+local-rag/node_modules
+
+# Local builds, downloaded models, private knowledge, credentials, and keys.
+.next
+.next-vercel
+.vinext
+.wrangler
+.sites-runtime
+.vercel
+dist
+out
+local-rag/.data
+local-rag/.cache
+.env*
+.dev.vars*
+*.pem
+*.tsbuildinfo
+
+# Development-only artifacts and the separate Sites/Cloudflare deployment.
+.git
+.openai
+.agents
+.codex
+outputs
+work
+coverage
+docs
+qa
+tests
+local-rag/tests
+examples
+worker
+db
+drizzle
+cloudflare-env.d.ts
+vite.config.ts
+drizzle.config.ts
+npm-debug.log*

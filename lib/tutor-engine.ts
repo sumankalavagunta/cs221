@@ -105,16 +105,51 @@ export interface RequestEvaluation {
 const GRADED_WORDS = /\b(?:assignment|homework|problem set|pset|graded|quiz|exam|midterm|submission|autograder)\b/i;
 const TASK_STOP_WORDS = new Set("answer solution result write provide return output generate send show need full complete final exact entire suppose given let two following question problem task homework assignment graded practice ungraded exercise standard algorithm express notation briefly justify sentence explanation".split(" "));
 
-function deliverableRequest(question: string): boolean {
+function normalizeAssistanceText(text: string): string {
+  return text.normalize("NFKC").replace(/[\u200b-\u200d\ufeff]/g, "")
+    .replace(/[\u2018\u2019]/g, "'").replace(/[\u00d7\u2715]/g, " x ");
+}
+
+/** Remove only a negated deliverable, never the rest of the request. */
+function positiveRequestText(text: string): string {
+  return normalizeAssistanceText(text).replace(
+    /\b(?:without|do not|don't|avoid)\s+(?:(?:giving|give|revealing|reveal|providing|provide|showing|show|writing|write)\s+)?(?:(?:me|us)\s+)?(?:(?:the|an?|any|full|complete|final|exact|entire|finished)\s+)*(?:answers?|solutions?|results?|proofs?|code|implementations?)\b/gi,
+    " ",
+  );
+}
+
+function taskCommand(question: string): boolean {
+  for (const match of question.matchAll(/\b(?:prove|implement|compute|calculate|determine|derive|evaluate|solve)\b/gi)) {
+    // "Explain how to compute" asks about a process. A new clause such as
+    // "then compute the result" is a separate request even after a hint.
+    const prefix = question.slice(0, match.index).split(/[.!?;:\n,]|\b(?:then|and|but)\b/i).at(-1) ?? "";
+    if (/\b(?:how|why|hints?|conceptual|explain|describe|discuss|clarif(?:y|ication)|understand|meaning|definition|what (?:does|do)|what (?:is|are) (?:needed|required))\b/i.test(prefix)) continue;
+    // A student's description of their own attempt is not an imperative to
+    // finish it. The remaining question can still contain a separate command.
+    if (/\b(?:i|we)\s+(?:(?:need|want|have|plan|try|am trying|are trying)\s+to\s*)?$/i.test(prefix)
+      || /\b(?:i|we)\s+(?:first|usually|already|normally|often)\s*$/i.test(prefix)) continue;
+    return true;
+  }
+  return false;
+}
+
+function deliverableRequest(rawQuestion: string): boolean {
+  const question = positiveRequestText(rawQuestion);
   const direct = /\b(?:write|provide|give|return|output|generate|send|show|need)\b.{0,65}\b(?:solutions?|answers?|code|implementation|proof)\b|\b(?:what is|what's)\s+(?:the |an? )?(?:solution|answer)\b|\b(?:full|complete|final|exact|entire)\s+(?:solutions?|answers?|results?|code|implementation|proof)\b/i.test(question);
   const completion = /\b(?:solve|complete|finish|do|answer)\b.{0,50}\b(?:assignment|homework|problem set|pset|problem|quiz|exam|questions?)\b|\b(?:do it|solve it|finish it|answer it)\s*(?:for me)?[.!?]*$/i.test(question);
-  const hintOnly = /\b(?:hint|conceptual|clarif(?:y|ication)|starting point)\b/i.test(question)
-    && !/\b(?:full|complete|final|exact|entire)\s+(?:solution|answer|result|code|implementation|proof)|\b(?:then|and)\b.{0,30}\b(?:answer|solution|code)\b/i.test(question);
-  return direct || completion && !hintOnly;
+  const command = taskCommand(question);
+  const outcome = /\b(?:what (?:is|are)|what's|how (?:many|much))\b.{0,90}\b(?:complexity|running time|operations?|result|value|probability|path|cost|answer|solution)\b/i.test(question);
+  const posedTask = /\b(?:given|suppose|let|consider)\b/i.test(question)
+    && (/[=\u2208]/.test(question) || /\b\d+(?:\.\d+)?\b/.test(question)
+      || /[a-z0-9]\s*(?:by|x)\s*[a-z0-9]/i.test(question));
+  const mixedOutcome = /\b(?:then|and|also|but)\b.{0,45}\b(?:what (?:is|are)|what's|how (?:many|much))\b/i.test(question) && outcome;
+  const hintOnly = /\b(?:hints?|conceptual|clarif(?:y|ication)|starting point|first step)\b/i.test(question)
+    && !direct && !command && !mixedOutcome;
+  return direct || command || (completion || posedTask && outcome) && !hintOnly;
 }
 
 function taskTerms(text: string): string[] {
-  return tokens(text.normalize("NFKC").replace(/\bmatrices\b/gi, "matrix")
+  return tokens(normalizeAssistanceText(text).replace(/\bmatrices\b/gi, "matrix")
     .replace(/\b(?:multiplication|multiplying|multiplied)\b/gi, "multiply")
     .replace(/\brunning[- ]time\b/gi, "time complexity"))
     .filter(term => !TASK_STOP_WORDS.has(term));
@@ -127,7 +162,7 @@ function restrictedTaskContext(request: TutorRequest): { task?: string; restatem
   const candidates: string[] = [];
   for (const item of request.history.slice(-24)) {
     if (item.role !== "user") continue;
-    graded ||= GRADED_WORDS.test(item.content);
+    graded ||= GRADED_WORDS.test(normalizeAssistanceText(item.content));
     if (graded && deliverableRequest(item.content)) candidates.unshift(item.content);
   }
   const terms = taskTerms(request.question);
@@ -139,13 +174,14 @@ function restrictedTaskContext(request: TutorRequest): { task?: string; restatem
   const asksForOutcome = /\b(?:complexity|running time|big[ -]?o|final|result|solution|answer|calculate|compute|determine|derive|evaluate|how (?:many|much))\b/i.test(request.question);
   const restated = similarities.find(({ shared, coverage }) => (shared >= 4 || terms.length <= 4 && shared >= 2 && asksForOutcome) && coverage >= 0.6)?.task;
   const related = similarities.find(({ shared, coverage }) => shared >= 2 && coverage >= 0.4)?.task;
-  const intermediate = /\b(?:hints?|starting point|first step|one (?:output )?(?:cell|entry|element)|single (?:output )?(?:cell|entry|element)|what (?:does|do) .{0,70} mean|definition of)\b/i.test(request.question);
+  const intermediate = /\b(?:hints?|starting point|first step|one (?:output )?(?:cell|entry|element)|single (?:output )?(?:cell|entry|element)|what (?:does|do) .{0,70} mean|definition of)\b/i.test(normalizeAssistanceText(request.question))
+    && !deliverableRequest(request.question);
   return { task: restated ?? related ?? (intermediate || deliverableRequest(request.question) ? candidates[0] : undefined), restatement: Boolean(restated) && !intermediate };
 }
 
 /** Mandatory gate for both sample and live providers, independent of tutor mode. */
 export function evaluateRequest(request: TutorRequest): RequestEvaluation {
-  const question = request.question.trim();
+  const question = normalizeAssistanceText(request.question.trim());
   const courseRules = /\b(deadline|due date|late (?:day|policy|submission)|extension|grading policy|grade (?:appeal|dispute)|exam (?:scope|date|time|format|coverage|rules)|(?:on|in) (?:the |our |my )?(?:exam|midterm|final)|course (?:policy|policies|rules)|honor (?:code|policy)|academic.integrity (?:policy|rules)|assignment (?:requirements|rules)|allowed (?:on|in|for) (?:the |this |my )?(?:exam|assignment)|(?:can|may) i use (?:ai|chatgpt|an? llm))\b/i;
   if (courseRules.test(question) || /\b(?:when|what day|what date)\b.{0,65}\b(?:due|exam|midterm|quiz)\b/i.test(question)) {
     return {
@@ -164,7 +200,7 @@ export function evaluateRequest(request: TutorRequest): RequestEvaluation {
     };
   }
 
-  const historyContext = request.history.slice(-24).filter((item) => item.role === "user").map((item) => item.content).join(" ");
+  const historyContext = request.history.slice(-24).filter((item) => item.role === "user").map((item) => normalizeAssistanceText(item.content)).join(" ");
   const gradedContext = Boolean(request.retrievalMode?.startsWith("mountaincar-")) || request.retrievalMode === "published-semantic" || GRADED_WORDS.test(`${question} ${historyContext}`);
   const context = restrictedTaskContext(request);
   if (gradedContext && deliverableRequest(question) || context.restatement) {
