@@ -1,7 +1,8 @@
-"""Build a factual report workbook and demo outline; no participant results invented.
+"""Build report preparation materials; no participant results invented.
 
 python-docx is required for --docx. PDF export: node scripts/export-final-package.cjs.
-The report is a writing framework, not student-authored submission prose.
+The workbook is a writing framework. The optional plain-language report is
+explicitly AI-drafted working prose, generated only after the user's request.
 """
 from pathlib import Path
 import argparse, html, json, shutil
@@ -304,9 +305,10 @@ def build_html(data, stem):
     pages=[]
     for i,page in enumerate(data['pages'],1):
         appendix=page.get('appendix',False)
-        label='REFERENCES / APPENDIX' if appendix else 'FINAL PREPARATION · WORKING MATERIAL'
+        label='REFERENCES / APPENDIX' if appendix else data.get('status_label','FINAL PREPARATION · WORKING MATERIAL')
         number=f'{i} / {data.get("body_pages",len(data["pages"]))}' if not appendix else 'Outside report body'
-        pages.append(f'<section class="page {"appendix" if appendix else ""}"><div class="running"><b>COURSEMENTOR AI</b><span>{label}</span></div><main class="content"><h2>{html.escape(page["title"])}</h2>'+''.join(block_html(b) for b in page['blocks'])+f'</main><div class="footer"><span>Tensor Titans · {STAMP} · Student-authored submission required</span><span>{number}</span></div></section>')
+        footer=data.get('footer_text',f'Tensor Titans · {STAMP} · Student-authored submission required')
+        pages.append(f'<section class="page {"appendix" if appendix else ""}"><div class="running"><b>COURSEMENTOR AI</b><span>{html.escape(label)}</span></div><main class="content"><h2>{html.escape(page["title"])}</h2>'+''.join(block_html(b) for b in page['blocks'])+f'</main><div class="footer"><span>{html.escape(footer)}</span><span>{number}</span></div></section>')
     body_class='study' if stem.endswith('Study_Kit') else ''
     (OUT/f'{stem}.html').write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>'+html.escape(data['title'])+'</title><style>'+CSS+'</style></head><body class="'+body_class+'">'+''.join(pages)+'</body></html>',encoding='utf-8')
 
@@ -323,14 +325,14 @@ def build_docx(data,stem):
     normal.font.color.rgb=RGBColor.from_string('22364C');normal.paragraph_format.line_spacing=1.12;normal.paragraph_format.space_after=Pt(6)
     for name,size in [('Title',27),('Heading 1',15),('Heading 2',11.5)]:
         doc.styles[name].font.name='Arial';doc.styles[name].font.size=Pt(size);doc.styles[name].font.color.rgb=RGBColor.from_string('244B70')
-    sec.header.paragraphs[0].text='COURSEMENTOR AI  /  FINAL PREPARATION WORKBOOK'
-    foot=sec.footer.paragraphs[0];foot.text='Tensor Titans · 1 Dec 2026 · Student-authored submission required  |  '
+    sec.header.paragraphs[0].text='COURSEMENTOR AI  /  '+data.get('status_label','FINAL PREPARATION WORKBOOK')
+    foot=sec.footer.paragraphs[0];foot.text=data.get('footer_text','Tensor Titans · 1 Dec 2026 · Student-authored submission required')+'  |  '
     fld=OxmlElement('w:fldSimple');fld.set(qn('w:instr'),'PAGE');foot._p.append(fld)
     for part in [sec.header,sec.footer]:
         for r in part.paragraphs[0].runs:r.font.size=Pt(7.5)
     doc.core_properties.title='CourseMentor AI — '+data['title']
     doc.core_properties.author=TEAM
-    doc.core_properties.comments='AI-assisted framework and verified evidence. Not student-authored report prose. No external study results supplied.'
+    doc.core_properties.comments=data.get('document_comments','AI-assisted framework and verified evidence. Not student-authored report prose. No external study results supplied.')
     def shade(cell,color):
         tag=OxmlElement('w:shd');tag.set(qn('w:fill'),color);cell._tc.get_or_add_tcPr().append(tag)
     def block(b):
@@ -382,20 +384,22 @@ def build_docx(data,stem):
     doc.save(OUT/f'{stem}.docx')
 
 def index():
-    cards=[('Report workbook','CourseMentor_Final_Report_Workbook.docx','Editable Word document: verified facts, figures and prompts. Your narrative and app-study results still need to be added.'),
+    cards=[('Plain-language report draft — Word','CourseMentor_Final_Report_Draft.docx','Full AI-drafted prose, ready for your review and revision. Includes methods, screenshots, actual findings, limits, contributions and AI disclosure.'),
+           ('Plain-language report draft — PDF','CourseMentor_Final_Report_Draft.pdf','7 body pages plus references. Uses only available evidence and states that the external app study is incomplete.'),
+           ('Report workbook','CourseMentor_Final_Report_Workbook.docx','Original outline with verified facts, figures and writing prompts, if you prefer to start from a framework.'),
            ('Report PDF preview','CourseMentor_Final_Report_Workbook.pdf','8 planned body pages, references and disclosure appendix. A framework, not a submission-ready report.'),
            ('Five-minute video plan','CourseMentor_Five_Minute_Demo_Outline.pdf','Timed storyboard and speaking prompts. Prioritize the student experience.'),
            ('Silent demo visuals','CourseMentor_Demo_Visuals.webm','Exactly 5 minutes of actual browser footage and explanatory cards. Add your narration. One unrelated question remains pending; the outline identifies this limitation.'),
            ('User-study kit','CourseMentor_User_Study_Kit.pdf','Short voluntary study instructions, survey and scoring guidance.'),
            ('Measurement worksheet','study-results.template.csv','Header-only data template. No participants or results invented.'),
            ('Architecture figure','assets/architecture.svg','Editable vector diagram of the actual admin and student pipelines.')]
-    page='<!doctype html><html lang="en"><meta charset="utf-8"><title>CourseMentor final preparation</title><style>body{font:17px/1.6 system-ui;background:#edf2f8;color:#213850;max-width:1080px;margin:50px auto;padding:25px}h1{font:48px Georgia;color:#193d60}main{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{padding:25px;border:1px solid #d3dfec;background:white;border-radius:14px}a{color:#245c9c}aside{padding:20px;background:#fff6dd;border-left:4px solid #c99938;margin:25px 0}h2{margin:0;font-size:23px}p{margin:8px 0}.done{color:#287361} @media(max-width:700px){main{grid-template-columns:1fr}}</style><h1>Bring CourseMentor to a close.</h1><p>Tensor Titans · '+TEAM+' · Prepared '+STAMP+'</p><p class="done">Working deployment and code are available. Early needs research: 1 student + 1 CA. External app users so far: 0.</p><aside><b>Still yours to complete:</b> write the report narrative, run and document real app-user sessions if possible, record your voice, verify both authors’ contributions, and submit by December 4. Existing interview summaries support motivation; they are not app-test results.</aside><main>'
+    page='<!doctype html><html lang="en"><meta charset="utf-8"><title>CourseMentor final preparation</title><style>body{font:17px/1.6 system-ui;background:#edf2f8;color:#213850;max-width:1080px;margin:50px auto;padding:25px}h1{font:48px Georgia;color:#193d60}main{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{padding:25px;border:1px solid #d3dfec;background:white;border-radius:14px}a{color:#245c9c}aside{padding:20px;background:#fff6dd;border-left:4px solid #c99938;margin:25px 0}h2{margin:0;font-size:23px}p{margin:8px 0}.done{color:#287361} @media(max-width:700px){main{grid-template-columns:1fr}}</style><h1>Bring CourseMentor to a close.</h1><p>Tensor Titans · '+TEAM+' · Prepared '+STAMP+'</p><p class="done">Working deployment and code are available. Early needs research: 1 student + 1 CA. External app users so far: 0.</p><aside><b>New:</b> a complete plain-language working draft is available below. Review and revise it, keep the AI disclosure accurate, add any real app-study evidence, and record your demo narration. Existing interview summaries support motivation; they are not app-test results. Submission is due December 4.</aside><main>'
     for title,url,desc in cards:page+=f'<article><h2><a href="{url}">{title}</a></h2><p>{desc}</p></article>'
     page+='</main><h2 style="margin-top:30px">A bounded completion plan</h2><p>Dec 1: review facts and contact a few volunteers. Dec 2: run short sessions and write from actual observations. Dec 3: finish your report, add narration and check mentor repository access. Dec 4: verify exported files and submit.</p><p><a href="'+STUDENT+'">Student demo</a> · <a href="'+REPO+'">Private repository and run instructions</a></p><p>Do not show credentials or .dev.vars in recordings. The package contains no access keys.</p></html>'
     (OUT/'START_HERE.html').write_text(page,encoding='utf-8')
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--docx',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--docx',action='store_true');parser.add_argument('--draft-only',action='store_true');args=parser.parse_args()
     ASSETS.mkdir(parents=True,exist_ok=True)
     if not args.docx:
         for source,target in [('vercel-student.png','student-live.png'),('vercel-admin.png','admin-live.png'),('vercel-student-mobile.png','student-mobile.png')]:
@@ -406,9 +410,15 @@ def main():
     documents=[(REPORT,'CourseMentor_Final_Report_Workbook'),(DEMO,'CourseMentor_Five_Minute_Demo_Outline')]
     study=OUT/'study-plan.json'
     if study.exists():documents.append((json.loads(study.read_text(encoding='utf-8')),'CourseMentor_User_Study_Kit'))
+    draft=OUT/'final-report-draft.json'
+    if draft.exists():
+        data=json.loads(draft.read_text(encoding='utf-8'))
+        data['pages'][-1]['blocks']=[{'type':'reference','text':f'{number} {citation}','url':url} for number,citation,url in REFERENCES]
+        documents.append((data,'CourseMentor_Final_Report_Draft'))
+    if args.draft_only:documents=[item for item in documents if item[1]=='CourseMentor_Final_Report_Draft']
     for data,stem in documents:
         if args.docx:build_docx(data,stem)
         else:build_html(data,stem)
-    print(json.dumps({'documents':[stem for _,stem in documents],'report_body_pages':8,'references_and_appendix_pages':2,'external_app_users':0}))
+    print(json.dumps({'documents':[{'name':stem,'body_pages':data.get('body_pages',len(data['pages'])),'total_sections':len(data['pages'])} for data,stem in documents],'external_app_users':0}))
 
 if __name__=='__main__':main()
