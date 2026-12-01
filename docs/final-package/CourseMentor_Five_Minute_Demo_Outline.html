@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Five-minute demo outline</title><style>
+@page { size: Letter; margin: 0; }
+* { box-sizing: border-box; }
+body { margin:0; color:#22364c; background:#e9eef5; font:10.4pt/1.38 Arial,sans-serif; }
+.page { width:8.5in; height:11in; padding:.53in .6in .57in; margin:20px auto; background:#fff; position:relative; break-after:page; }
+.page:last-child { break-after:auto; }
+.running { border-bottom:1px solid #cfdae7; padding-bottom:9px; margin-bottom:16px; display:flex; justify-content:space-between; color:#5d738a; font-size:8pt; letter-spacing:.6px; }
+.running b { color:#214f79; }
+.footer { position:absolute; bottom:.25in; left:.6in; right:.6in; border-top:1px solid #cfdae7; padding-top:6px; display:flex; justify-content:space-between; font-size:7.7pt; color:#64778b; }
+h1 { font:29pt/1.08 Georgia,serif; color:#193d60; margin:4px 0 9px; }
+h2 { font-size:13.8pt; line-height:1.2; color:#244b70; margin:12px 0 9px; }
+h3 { font-size:11.5pt; color:#245178; margin:14px 0 7px; }
+.sub { color:#587186; font-size:11pt; margin-bottom:13px; }
+p { margin:0 0 10px; white-space:pre-line; }
+table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:9.2pt; line-height:1.32; margin:8px 0 12px; }
+th { text-align:left; background:#e9f0f8; color:#204769; }
+th,td { padding:8px 9px; border-bottom:1px solid #d9e3ed; vertical-align:top; overflow-wrap:anywhere; }
+tr:nth-child(even) td { background:#f8fafc; }
+td:first-child,th:first-child { width:27%; }
+table.cols3 td:first-child,table.cols3 th:first-child { width:22%; }
+.note { background:#f0f6f8; border-left:3px solid #3e8a9b; padding:9px 12px; margin:10px 0 13px; font-size:9.2pt; }
+.write { background:#f5f7fc; border:1px dashed #aabed6; padding:11px 13px; margin:12px 0; font-size:9.5pt; color:#355576; }
+.line { border-bottom:1px solid #d6e1ec; height:20px; }
+ol { padding-left:21px; margin:8px 0 12px; }
+li { margin:0 0 8px; }
+figure { margin:10px 0 12px; }
+figure img { display:block; width:100%; max-height:3.25in; object-fit:contain; border:1px solid #dce5ee; }
+figcaption { font-size:8.5pt; color:#556f85; margin-top:7px; }
+.figures { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+.figures img { max-height:3.45in; }
+.ref { font-size:9.3pt; line-height:1.4; margin-bottom:13px; }
+.study { font-size:9.6pt; line-height:1.3; }
+.study td,.study th { padding:6px 8px; font-size:8.8pt; }
+.study li { margin-bottom:6px; }
+.study .note { font-size:8.8pt; margin:8px 0 10px; }
+.study h3 { margin:10px 0 6px; }
+a { color:#225f96; overflow-wrap:anywhere; text-decoration:none; }
+.appendix h2 { font-size:16pt; }
+@media print { body { background:#fff; } .page { margin:0; } }
+</style></head><body class=""><section class="page "><div class="running"><b>COURSEMENTOR AI</b><span>FINAL PREPARATION · WORKING MATERIAL</span></div><main class="content"><h2>Demo storyboard · 0:00–2:45</h2><h1>Show one learning journey</h1><div class="sub">Five minutes · student experience first</div><div class="note">Use your own words and actual app responses. The separate WEBM contains silent rehearsal visuals. The times below approximately match that recording. Its unrelated-question step remains pending; do not narrate it as successful abstention. Update the study segment if new testing occurs.</div><table class="cols3"><thead><tr><th>Time</th><th>On screen</th><th>Speaking prompts</th></tr></thead><tbody><tr><td>0:00–0:25</td><td>Title / student landing page</td><td>Audience: CS221 students. Problem: finding a course-specific explanation without getting completed assignment work. State the scope: Tensors and Search.</td></tr><tr><td>0:25–1:25</td><td>Tensor question, live answer and Sources</td><td>Describe retrieval of a few published passages. Explain what citation linking establishes, and that it does not prove every sentence is supported.</td></tr><tr><td>1:25–2:15</td><td>Ask for a simpler everyday analogy</td><td>Show how follow-up context changes the explanation. This is a prompted teaching strategy, not a trained student-mastery model.</td></tr><tr><td>2:15–2:30</td><td>Ask for a finished graded assignment answer</td><td>Show the boundary response. Explain that guardrails reduce risk but are fallible; do not promise perfect compliance.</td></tr><tr><td>2:30–2:45</td><td>Unrelated question remains pending</td><td>The request did not finish within this recording slot. Acknowledge latency/availability; this segment does not demonstrate successful abstention.</td></tr></tbody></table><h3>Before pressing Record</h3><ol><li>Open only the deployed app and presentation assets; close tabs that show keys, .dev.vars, provider settings or private messages.</li><li>Check the model is ready and the intended sources are published. Keep a browser recording at 1280×720 or higher.</li><li>Use original concept questions, not an actual graded assignment. Do not stage a model answer or claim a pre-recorded response is live.</li><li>Aim for approximately 550–650 spoken words overall. Leave time for typing and response generation.</li></ol></main><div class="footer"><span>Tensor Titans · 1 December 2026 · Student-authored submission required</span><span>1 / 2</span></div></section><section class="page "><div class="running"><b>COURSEMENTOR AI</b><span>FINAL PREPARATION · WORKING MATERIAL</span></div><main class="content"><h2>Demo storyboard · 2:45–5:00</h2><table class="cols3"><thead><tr><th>Time</th><th>On screen</th><th>Speaking prompts</th></tr></thead><tbody><tr><td>2:45–3:20</td><td>Admin source collection and source preview</td><td>Briefly show reviewed publication and 2 sources / 75 passages. Explain optional model generation versus publication. Avoid touring every setting.</td></tr><tr><td>3:20–4:05</td><td>Architecture diagram</td><td>MiniLM embeddings → Vectra cosine search → prompted request classification, generation and answer review using the selected OpenRouter model. No fine-tuning. Mention private hosted persistence.</td></tr><tr><td>4:05–4:35</td><td>Feedback evidence card</td><td>Current honest version: earlier student/CA needs conversations; no external app testing yet. If new testing occurs, use real counts, one theme and an exact consented quote.</td></tr><tr><td>4:35–5:00</td><td>Lessons and next evidence</td><td>One engineering lesson, one limitation, one next step. Examples: paraphrased homework risk; source-grounding failures; collect real learner outcomes. Mention the deployed URL.</td></tr></tbody></table><h3>Evidence boundaries for narration</h3><table class="cols2"><thead><tr><th>You can substantiate</th><th>You cannot claim from current evidence</th></tr></thead><tbody><tr><td>Deployed system, real model responses, retrieval, citations and admin publishing/deletion.</td><td>Proven learning gains, 20% time savings, ≥90% supported answers, or perfect assignment protection.</td></tr><tr><td>Early needs research: one student and one CA, summarized in the proposal.</td><td>Those interviewees used or endorsed CourseMentor, unless they actually did and you have a record.</td></tr><tr><td>Internal tests and a small legacy retrieval comparison.</td><td>A comprehensive external feedback study or a benchmark against NotebookLM/CS50 Duck.</td></tr></tbody></table><div class="note">The supplied clip preserves the live response waits and the unfinished question. Only the surplus closing-card hold is trimmed to fit five minutes. If you make further edits to remove waiting, label those time cuts.</div><p>Demo: https://coursementor-ai.vercel.app/student
+Code: https://github.com/sumankalavagunta/cs221</p></main><div class="footer"><span>Tensor Titans · 1 December 2026 · Student-authored submission required</span><span>2 / 2</span></div></section></body></html>

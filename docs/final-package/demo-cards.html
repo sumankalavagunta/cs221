@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CourseMentor — silent demo cards</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#f7f5f1;color:#23232b;font:22px/1.45 'Segoe UI',Arial,sans-serif}main{height:100vh;padding:48px 66px;display:flex;flex-direction:column}header,footer{display:flex;justify-content:space-between;align-items:center;font-size:14px;letter-spacing:.13em;text-transform:uppercase;color:#696775}.brand{font-weight:700;color:#514775}.label{border:1px solid #d5cfdf;padding:7px 12px;border-radius:7px;font-size:12px}section{flex:1;display:flex;flex-direction:column;justify-content:center}h1{font-family:Georgia,serif;font-weight:400;letter-spacing:-.04em;font-size:78px;line-height:1.08;margin:14px 0 24px}h2{font-family:Georgia,serif;font-size:46px;font-weight:400;letter-spacing:-.02em;line-height:1.15;margin:12px 0 28px}h3{font-size:23px;line-height:1.25;margin:0 0 14px}p{margin:8px 0}.eyebrow{color:#75618f;font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.16em}.subtitle{font-size:28px;color:#696575}.muted{color:#6b6773}.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}.panel{background:#fff;border:1px solid #e0dce4;border-radius:16px;padding:26px 28px}.panel p,.panel li{font-size:22px}ul{padding-left:24px;margin:10px 0}li{margin:10px 0}.strong{font-weight:650;color:#514775}.strip{background:#ece7f1;border-left:4px solid #85709f;padding:16px 22px;margin-top:25px;font-size:21px}.flow{display:grid;grid-template-columns:1.02fr 1.2fr 1.2fr 1.2fr 1fr;gap:13px}.node{background:white;border:1px solid #dcd6e5;border-radius:12px;padding:20px 16px;min-height:225px;position:relative}.node:not(:last-child):after{content:'→';position:absolute;right:-20px;top:93px;color:#8a759f;font-size:25px;z-index:2}.node small{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#8b729c;margin-bottom:18px}.node h3{font-size:21px}.node p{font-size:18px;color:#67616f;line-height:1.5}.count{font-family:Georgia,serif;font-size:72px;color:#65517f;margin:0}.roles{font-size:20px;margin-top:33px;color:#6b6773}.roles span{margin-right:28px}footer{border-top:1px solid #ddd8df;padding-top:15px;font-size:12px;letter-spacing:.08em}.hidden{display:none}.error{color:#95513c}
+</style>
+<main>
+<header><span class="brand">Tensor Titans · CS221</span><span class="label">Silent rehearsal visuals · add your narration</span></header>
+<section data-card="intro">
+<p class="eyebrow">Deployed tutoring prototype</p><h1>CourseMentor AI</h1><p class="subtitle">Course evidence. Clear boundaries.</p>
+<p class="muted">Concept explanations · published sources · permitted hints</p>
+<p class="roles"><span>Suman Kumar Kalavagunta — development</span><br><span>Vivek Kumar Reddy Yaramada — user outreach</span></p>
+<div class="strip">Live browser demonstration · coursementor-ai.vercel.app</div>
+</section>
+<section data-card="architecture" class="hidden">
+<p class="eyebrow">How an answer reaches the student</p><h2>Retrieval, then bounded model assistance</h2>
+<div class="flow">
+<div class="node"><small>01 · Evidence</small><h3>Reviewed &amp;<br>published passages</h3><p>Draft → review → publish<br>Original text or generated passages</p></div>
+<div class="node"><small>02 · Retrieval</small><h3>MiniLM + Vectra</h3><p>384 dimensions · CPU<br>Cosine similarity<br>Top 3 · threshold ≥0.30</p></div>
+<div class="node"><small>03 · Classification</small><h3>Allowed assistance</h3><p>Concept · limited hint<br>Refuse · staff referral<br>Local rules run first</p></div>
+<div class="node"><small>04 · Generation</small><h3>Draft + review</h3><p>Same selected OpenRouter model<br>Separate calls<br>Citation-ID checks</p></div>
+<div class="node"><small>05 · Response</small><h3>Cited answer<br>or withhold</h3><p>No qualifying evidence:<br>ask for clarification<br>No fine-tuning</p></div>
+</div><div class="strip">Similarity and valid citations do not prove factual support. Model safeguards can fail.</div>
+</section>
+<section data-card="feedback" class="hidden">
+<p class="eyebrow">Initial feedback · before the prototype</p><h2>Needs research, not app testing</h2>
+<div class="two"><div class="panel"><h3>One student conversation</h3><ul><li>Simpler explanations and examples</li><li>Rapid topic shifts; repetitive assistance</li><li>Experience with a local AI helper</li></ul></div><div class="panel"><h3>One CA conversation</h3><ul><li>Lecture understanding and course context</li><li>Hints and conceptual walkthroughs</li><li>Official rules → course staff</li></ul></div></div>
+<div class="strip">Paraphrased proposal notes · no verbatim quotes<br><strong>Zero external users have tried this app.</strong> No learning or satisfaction results.</div>
+</section>
+<section data-card="lessons" class="hidden">
+<p class="eyebrow">Lessons &amp; current limits</p><h2>Working demo. Evaluation still ahead.</h2>
+<div class="two"><div class="panel"><h3>Development findings</h3><ul><li>New topics must retrieve independently</li><li>Citations can accompany weak evidence</li><li>Guard reviewers sometimes approve finished work</li></ul></div><div class="panel"><h3>Next evidence to collect</h3><ul><li>Staff-reviewed grounding and boundary cases</li><li>External student usability sessions</li><li>Task time, understanding and usefulness</li></ul></div></div>
+<div class="strip">Silent rehearsal footage · students must supply their own narration and accurate study status.</div>
+</section>
+<section data-card="unavailable" class="hidden"><p class="eyebrow error">Live demonstration status</p><h2>This step was unavailable.</h2><p>The recording preserves the actual deployed behavior.</p><p class="muted">No replacement answer or fabricated success is shown.</p></section>
+<footer><span>CourseMentor AI · student-authored narration required</span><span id="part">01 / 06</span></footer>
+</main>
+<script>
+const card=new URLSearchParams(location.search).get('card')||'intro';for(const el of document.querySelectorAll('[data-card]'))el.classList.toggle('hidden',el.dataset.card!==card);document.querySelector('#part').textContent=({intro:'01 / 06',architecture:'04 / 06',feedback:'05 / 06',lessons:'06 / 06',unavailable:'Live status'})[card]||'';
+</script>
+</html>
