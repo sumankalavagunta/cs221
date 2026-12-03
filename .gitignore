@@ -46,3 +46,6 @@ yarn-error.log*
 
 # OS metadata
 .DS_Store
+
+# Keep project documents local; exclude from code submissions.
+/docs/

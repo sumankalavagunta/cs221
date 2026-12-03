@@ -1,5 +1,0 @@
-# Keep actual participant records and local narration outside version control.
-/private-study/
-*.csv
-!study-results.template.csv
-/narration/
